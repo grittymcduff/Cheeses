@@ -79,20 +79,20 @@ r(32,58,18,18,cream);r(39,56,5,5,pink);r(35,65,11,2,'#ae7561');r(35,69,7,2,'#ae7
 if(door>0){r(17,85,58,67,'#fff1bc');for(let i=0;i<3;i++){r(19,104+i*20,54,2,'#eeba79');r(35+i*7,92+i*20,10,12,pink)}r(9,85,17,69,'#519195');glow(50,122,77,'#ffed9380')}
 for(let u of [0,480])glow(u,284,150,'#080721cc')
 }
-function guy(u,v,d=1,parent=false){
+function guy(u,v,d=1){
 g.save();g.translate(round(u),round(v));g.scale(d,1);oval(0,0,18,4,'#100e2299')
-let f=walking&&!parent?round(5*sin(step)):0
+let f=walking?round(5*sin(step)):0
 for(let i of [-1,1]){let l=i*(6+f);box(l-5,-15,11,15,'#313557');box(l-5,-6,14,7,'#c99a7a');r(l-3,-5,9,2,cream)}
-g.translate(0,walking&&!parent?-Math.abs(round(2*sin(step))):round(sin(a*3)))
-let skin='#e99b73',shirt=parent===2?'#477e89':parent?'#a14b76':'#eee0b9'
-box(-15,-39,31,28,shirt);r(-12,-20,26,6,'#b48474');r(-8,-24,22,7,shirt);r(-7,-33,18,10, parent?'#712f53':'#456282');r(-4,-31,12,3,gold);r(-1,-33,5,2,pink)
+g.translate(0,walking?-Math.abs(round(2*sin(step))):round(sin(a*3)))
+let skin='#e99b73',shirt='#eee0b9'
+box(-15,-39,31,28,shirt);r(-12,-20,26,6,'#b48474');r(-8,-24,22,7,shirt);r(-7,-33,18,10, '#456282');r(-4,-31,12,3,gold);r(-1,-33,5,2,pink)
 box(-19,-36,11,16,shirt);box(-18,-25,10,12,skin);box(13,-30,8,14,skin)
 box(-12,-61,28,26,skin);box(-8,-49,24,16,'#713c38');r(-7,-50,21,11,skin);box(-14,-50,7,10,skin);r(13,-48,6,5,'#f3ad80');r(-10,-59,23,7,skin)
 box(-14,-64,29,11,'#382437');r(-10,-65,14,4,ink);r(-13,-58,7,10,ink);r(-11,-61,8,2,'#634052');r(2,-59,5,4,ink)
 for(let i of [0,11]){r(i-2,-53,6,2,'#422034');r(i,-50,3,sin(a*2)>.97?1:4,ink)}
 r(3,-42,8,2,ink);r(4,-39,6,2,'#bc6353')
-if(parent===2){r(-9,-60,21,6,skin);r(0,-44,13,3,'#58333c')}else if(parent){oval(-9,-64,8,6,'#a9a1ae');r(-12,-59,26,4,'#aca4ad')}
-if(train&&!walking&&!parent){box(-13,-64,29,27,'#362338');r(-10,-61,13,2,'#5b3946');r(-10,-40,23,4,skin);r(-8,-34,19,11,shirt)} if(!parent&&stage==1&&!drop)toast(18,-21)
+
+if(train&&!walking){box(-13,-64,29,27,'#362338');r(-10,-61,13,2,'#5b3946');r(-10,-40,23,4,skin);r(-8,-34,19,11,shirt)} if(stage==1&&!drop)toast(18,-21)
 g.restore()}
 function cat(){g.save();g.translate(round(catX),round(catY));g.scale(mode=='intro'||catDir<0?-1:1,1);oval(0,0,15,3,'#100e2277')
 for(let i=0;i<13;i++)r(-9-i*.7+sin(i*.4+a*3)*2,-7-i,4,4,ink)
@@ -100,8 +100,64 @@ box(-12,-13,22,12,'#3a2d49');for(let i of [-9,4])r(i,-4,4,5,ink)
 box(1,-19,14,14,'#33263c');for(let i of [1,10]){poly(ink,i,-17,i+1,-24,i+5,-17);r(i+2,-14,3,3,gold)}
 r(7,-10,2,1,pink);r(3,-6,9,2,pink);g.restore()}
 function say(s,d=1.7){life=d;msg=s}
-function loud(n,s){noise+=n;flash=.22;say(s+' +'+n);bell(160,.25,'sawtooth',.055,45);if(noise>=100)lose('YOU WOKE THE WHOLE HOUSE')}
-function lose(s){mode='lost';reason=s;keys={};walking=false;tune([330,294,220,110])}
+function loud(n,s){noise+=n;flash=.22;say(s+' +'+n);bell(160,.25,'sawtooth',.055,45);if(noise>=100)lose('YOU WOKE DAD')}
+let caught=0,dadLine=null
+function lose(s){
+ mode='caught';caught=0;reason=s;keys={};walking=false;train=0;clearTouch()
+ face=x<320?1:-1
+}
+function shout(){
+ if(!on)return
+ bell(115,.22,'triangle',.1,70)
+ if(!window.speechSynthesis)return
+ dadLine=new SpeechSynthesisUtterance('Damnit Danny!')
+ dadLine.lang='en-US';dadLine.pitch=.72;dadLine.rate=.91;dadLine.volume=1
+ const voice=speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang)&&/David|Daniel|Alex|Guy|Mark|Fred|Aaron/i.test(v.name))
+ if(voice)dadLine.voice=voice
+ speechSynthesis.speak(dadLine)
+}
+function dadScene(){
+ const p=Math.max(0,Math.min(1,(caught-.65)/2)),end=x<320?391:248
+ if(caught<.35){txt('Z Z Z',446,70,cream);return}
+ const w=Math.min(55,round((caught-.35)*185))
+ r(417,42,w,112,'#ffd382');glow(420+w/2,124,w*1.6,'#ffac4d70')
+ if(!p)return
+ const X=round(444+(end-444)*p),Y=round(157+79*p),walk=sin(p*6*PI),yell=caught>=2.7
+ const robe='#8e3549',trim='#f48b69',skin='#f1ab7d',hair='#a39ba8'
+ g.save();g.translate(X,Y);g.scale((x<320?1:-1)*(1+p*.35),1+p*.35)
+ oval(0,0,25,5,'#14112488')
+ for(let i of [-1,1]){
+  let lift=round(Math.max(0,i*walk)*6),u=i*9+walk*4
+  box(u-5,-21-lift,10,20,skin);box(u-8,-6-lift,14,7,'#704254');r(u-5,-5-lift,8,2,trim)
+ }
+ g.translate(0,-round(Math.abs(walk)*3))
+ box(-22,-56,44,44,robe)
+ box(-15,-56,30,30,skin);r(-8,-38,16,3,'#dc8966');r(-2,-36,3,2,'#96504a')
+ box(-16,-32,32,19,'#fffdf3');r(-14,-28,28,1,'#bac1da');r(-1,-18,2,5,ink)
+ for(let [u,v] of [[-12,-26],[-3,-26],[6,-26],[-9,-21],[4,-21]]){
+  r(u,v,2,1,'#e41d4b');r(u+3,v,2,1,'#e41d4b');r(u,v+1,5,2,'#e41d4b');r(u+1,v+3,3,1,'#e41d4b');r(u+2,v+4,1,1,'#e41d4b')
+ }
+ for(let i of [-1,1]){
+  poly(trim,i*7,-54,i*15,-56,i*18,-15,i*14,-15,i*12,-39)
+  if(i===-1&&yell){box(-36,-49,20,12,robe);box(-43,-49,11,11,skin);r(-49,-48,10,4,skin)}
+  else {box(i*21-6,-50,12,24,robe);box(i*21-5,-31,10,11,skin)}
+ }
+ g.translate(-3,yell&&caught<3.85?round(sin(caught*24)):0)
+ box(-16,-80,32,29,skin);box(12,-75,7,16,hair);r(-14,-77,4,6,hair)
+ for(let j of [-5,0,5])r(j,-82,2,5,hair)
+ for(let i of [-11,3]){r(i,-69,4,4,ink);r(i-2,-73,8,2,ink);r(i+(i<0?3:-2),-71,5,2,ink)}
+ r(-5,-65,6,3,'#d16954')
+ box(-10,-61,16,yell&&caught<4?9:5,ink)
+ if(yell&&caught<4){r(-8,-60,12,2,cream);r(-7,-56,9,3,pink)}
+ r(-13,-63,21,3,'#634448')
+ g.restore()
+ if(yell){
+ let u=X-83,v=55+round(sin(caught*29)*(caught<3.6?2:0))
+ poly(ink,X-26,v+28,X-4,116,X-5,v+28);box(u-94,v,188,38,cream)
+ poly(cream,X-24,v+34,X-6,110,X-8,v+34)
+ txt('DAMNIT DANNY!',u,v+12,'#972435',2)
+ }
+}
 function target(){return drop||[ [51,173],[327,191],[327,191],[327,191] ][stage]}
 function dist(u,v){return Math.hypot(x-u,(y-v)*1.35)}
 function action(quiet){
@@ -118,6 +174,14 @@ if(noise>=100&&mode=='play')lose('ONE CLINK TOO MANY')
 if(count===3&&mode=='play'){mode='won';walking=false;tune([523,659,784,1047])}
 }
 function update(dt){
+ if(mode==='caught'){
+  const prev=caught;caught+=dt
+  if(prev<.35&&caught>=.35)bell(175,.4,'triangle',.1,550)
+  for(let i=1;i<=6;i++)if(prev<.65+i/3&&caught>=.65+i/3)bell(95,.16,'triangle',.16,35)
+  if(prev<2.7&&caught>=2.7)shout()
+  if(caught>=5.4){mode='lost';tune([330,294,220,110])}
+  return
+ }
 if(mode!=='play')return
 t+=dt;life-=dt;flash-=dt;door-=dt;catWait-=dt;noise=Math.max(0,noise-dt*1.8)
 moveCat(dt);fall=Math.max(0,fall-dt)
@@ -158,14 +222,14 @@ if(fall>0){
 }else guy(x,y,face)
 if(catY>=y)cat()
 if(drop&&dist(...drop)<28)toast(...drop)
-if(mode=='lost'){r(417,42,55,112,'#ffbd72');guy(442,168,-1,true);guy(407,183,-1,2)}
+if(mode==='caught'){dadScene();hud();return}
 hud()
 if(mode=='intro'){
 let s='MIDNIGHT MELT'
 for(let j=6;j>=0;j--)for(let i=-2;i<=2;i++)txt(s,236+i,174+j,ink,4,false,true)
 for(let j=4;j>=0;j--)txt(s,236,174+j,j?'#a7402c':cream,4,false,true)
 txt('MELT',344,174,gold,4,false,true)
-txt("MAKE 3 GRILLED CHEESES. DON'T WAKE THE PARENTS.",240,215,cream)
+txt("MAKE 3 GRILLED CHEESES. DON'T WAKE DAD.",240,215,cream)
 button('START SNEAKING',232)
 txt(touchMode?'DRAG TO MOVE  /  HOLD USE TO SNEAK':'TAP TO PLAY  /  WASD + E  /  P PAUSE',240,276,'#cfcbe5')
 }else if(mode=='play'){
@@ -187,9 +251,10 @@ txt(mode=='won'?'MELT MASTER':mode=='lost'?'GO TO BED!':'PAUSED',240,103,gold,3)
 txt(mode=='won'?'THREE MELTS. ZERO CONSEQUENCES.':mode=='lost'?reason:'EVEN THE TRAIN IS WAITING',240,139)
 txt(count+' MELTS  /  '+seen+' TRAINS',240,157,mint);button(mode=='pause'?'RESUME':'PLAY AGAIN',181)
 }}
-function start(){clearTouch();audio??=new AudioContext();audio.resume();if(mode!='pause'){mode='play';reset();say('JUST A LIGHT SNACK.',2)}mode='play';bell(515)}
+function start(){if(mode==='caught')return;if(dadLine){speechSynthesis.cancel();dadLine=null}clearTouch();audio??=new AudioContext();audio.resume();if(mode!='pause'){mode='play';reset();say('JUST A LIGHT SNACK.',2)}mode='play';bell(515)}
+function toggleSound(){on=!on;if(!on&&dadLine)speechSynthesis.cancel()}
 function pause(){if(mode=='play'){clearTouch();mode='pause';keys={};hold=0}else if(mode=='pause')start()}
-onkeydown=e=>{let k=e.key.toLowerCase();if(e.repeat)return;if(k=='m'){on=!on;return}if(k=='p'||k=='escape'){pause();return}if(mode!='play'){if(k=='enter'||k==' ')start();return}keys[k]=true;goal=null;if((k=='e'||k==' ')&&!train&&!fall&&dist(...target())<35)hold=.001}
+onkeydown=e=>{let k=e.key.toLowerCase();if(e.repeat)return;if(k=='m'){toggleSound();return}if(k=='p'||k=='escape'){pause();return}if(mode!='play'){if(k=='enter'||k==' ')start();return}keys[k]=true;goal=null;if((k=='e'||k==' ')&&!train&&!fall&&dist(...target())<35)hold=.001}
 onkeyup=e=>{let k=e.key.toLowerCase();if(mode=='play'&&(k=='e'||k==' ')&&keys[k]&&hold>0&&!train&&!fall&&dist(...target())<35)action(false);keys[k]=false}
 let touchMode=matchMedia('(pointer: coarse)').matches,pad=null,useId=null
 function clearTouch(){pad=null;useId=null;hold=0}
@@ -216,7 +281,7 @@ c.oncontextmenu=e=>e.preventDefault()
 c.onpointerdown=e=>{
  let b=c.getBoundingClientRect(),u=(e.clientX-b.left)*480/b.width,v=(e.clientY-b.top)*300/b.height
  if(e.pointerType==='touch')touchMode=true
- if(u>439&&v<37){on=!on;return}
+ if(u>439&&v<37){toggleSound();return}
  if(mode!='play'){start();return}
  if(v<33){pause();return}
  if(train||fall)return
