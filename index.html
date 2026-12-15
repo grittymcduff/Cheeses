@@ -86,13 +86,16 @@ for(let i of [-1,1]){let l=i*(6+f);box(l-5,-15,11,15,'#313557');box(l-5,-6,14,7,
 g.translate(0,walking?-Math.abs(round(2*sin(step))):round(sin(a*3)))
 let skin='#e99b73',shirt='#eee0b9'
 box(-15,-39,31,28,shirt);r(-12,-20,26,6,'#b48474');r(-8,-24,22,7,shirt);r(-7,-33,18,10, '#456282');r(-4,-31,12,3,gold);r(-1,-33,5,2,pink)
-box(-19,-36,11,16,shirt);box(-18,-25,10,12,skin);box(13,-30,8,14,skin)
+if(!atStove()){box(-19,-36,11,16,shirt);box(-18,-25,10,12,skin)}box(13,-30,8,14,skin)
 box(-12,-61,28,26,skin);box(-8,-49,24,16,'#713c38');r(-7,-50,21,11,skin);box(-14,-50,7,10,skin);r(13,-48,6,5,'#f3ad80');r(-10,-59,23,7,skin)
 box(-14,-64,29,11,'#382437');r(-10,-65,14,4,ink);r(-13,-58,7,10,ink);r(-11,-61,8,2,'#634052');r(2,-59,5,4,ink)
 for(let i of [0,11]){r(i-2,-53,6,2,'#422034');r(i,-50,3,sin(a*2)>.97?1:4,ink)}
 r(3,-42,8,2,ink);r(4,-39,6,2,'#bc6353')
 
-if(train&&!walking){box(-13,-64,29,27,'#362338');r(-10,-61,13,2,'#5b3946');r(-10,-40,23,4,skin);r(-8,-34,19,11,shirt)} if(stage==1&&!drop)toast(18,-21)
+if((train&&!walking)||atStove()){box(-13,-64,29,27,'#362338');r(-10,-61,13,2,'#5b3946');r(-10,-40,23,4,skin);r(-8,-34,19,11,shirt)} if(atStove()){
+ box(-22,-47,11,21,shirt);box(-23,-50,9,10,skin)
+ if(stage===1&&!drop)toast(-20,-52)
+}else if(stage==1&&!drop)toast(18,-21)
 g.restore()}
 function cat(){g.save();g.translate(round(catX),round(catY));g.scale(mode=='intro'||catDir<0?-1:1,1);oval(0,0,15,3,'#100e2277')
 for(let i=0;i<13;i++)r(-9-i*.7+sin(i*.4+a*3)*2,-7-i,4,4,ink)
@@ -158,7 +161,10 @@ function dadScene(){
  txt('DAMNIT DANNY!',u,v+12,'#972435',2)
  }
 }
-function target(){return drop||[ [51,173],[327,191],[327,191],[327,191] ][stage]}
+const stove=[347,165]
+function target(){return drop||(stage?stove:[51,173])}
+function atStove(){return mode==='play'&&!train&&!fall&&!walking&&Math.abs(x-stove[0])<5&&y<170}
+function inReach(){return target()===stove?Math.abs(x-337)<=29&&y<=179:dist(...target())<35}
 function dist(u,v){return Math.hypot(x-u,(y-v)*1.35)}
 function action(quiet){
 hold=0;goal=null
@@ -197,9 +203,12 @@ else if(goal){dx=goal[0]-x;dy=goal[1]-y;if(Math.hypot(dx,dy)<4){dx=dy=0;auto=goa
 else{dx=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0);dy=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)}
 let len=Math.hypot(dx,dy);walking=len>0
 if(len){let speed=train?222:keys.shift?145:91;x=Math.max(21,Math.min(459,x+dx/len*speed*dt));y=Math.max(163,Math.min(262,y+dy/len*speed*dt));if(dx)face=Math.sign(dx);step+=dt*speed*.13;if(keys.shift&&!train)noise+=dt*10}
+if(!walking&&!train&&!goal&&target()===stove&&inReach()){
+ const k=Math.min(1,dt*16);x+=(stove[0]-x)*k;y+=(stove[1]-y)*k
+}
 if(catWait<=0&&Math.hypot(x-catX,(y-catY)*1.6)<22){trip();return}
 if(noise>=100){lose('STOMPING AT 2 AM');return}
-if(!train&&dist(...target())<35&&(keys.e||keys[' ']||useId!==null||auto)&&!(stage>=2&&heat<4)){hold+=dt;if(hold>=.7){action(true);useId=null;keys.e=keys[' ']=false}}
+if(!train&&inReach()&&(keys.e||keys[' ']||useId!==null||auto)&&!(stage>=2&&heat<4)){hold+=dt;if(hold>=.7){action(true);useId=null;keys.e=keys[' ']=false}}
 else hold=0
 }
 function panel(u,v,w,h){box(u,v,w,h,'#1d1d38');r(u+3,v+2,w-6,1,'#49445c')}
@@ -219,7 +228,7 @@ if(fall>0){
  const tilt=Math.min(1,(1.1-fall)*5,fall*4)
  g.save();g.translate(x,y);g.rotate((x<240?1:-1)*1.46*tilt);guy(0,0,face);g.restore()
  for(let i=0;i<3;i++)txt('+',x+(x<240?49:-49)+12*cos(a*7+i*2),y-27+6*sin(a*7+i*2),gold)
-}else guy(x,y,face)
+}else guy(x,y,atStove()?1:face)
 if(catY>=y)cat()
 if(drop&&dist(...drop)<28)toast(...drop)
 if(mode==='caught'){dadScene();hud();return}
@@ -233,10 +242,10 @@ txt("MAKE 3 GRILLED CHEESES. DON'T WAKE DAD.",240,215,cream)
 button('START SNEAKING',232)
 txt(touchMode?'DRAG TO MOVE  /  HOLD USE TO SNEAK':'TAP TO PLAY  /  WASD + E  /  P PAUSE',240,276,'#cfcbe5')
 }else if(mode=='play'){
-let [u,v]=target(),near=dist(u,v)<35,wait=stage>=2&&heat<4
-if(!train){let l=drop?v-15:90,b=l+round(2*sin(a*5));poly(ink,u-9,b-8,u+9,b-8,u,b+3);poly(gold,u-6,b-6,u+6,b-6,u,b)}
+let [u,v]=target(),near=inReach(),wait=stage>=2&&heat<4
+if(!train){if(target()===stove)u=327;let l=drop?v-15:90,b=l+round(2*sin(a*5));poly(ink,u-9,b-8,u+9,b-8,u,b+3);poly(gold,u-6,b-6,u+6,b-6,u,b)}
 if(stage>=2){panel(293,42,91,29);txt(heat<4?'COOKING':heat>8?'HURRY!':stage==2?'FLIP!':'SERVE!',339,48,heat>8?pink:cream);r(300,60,80,5,'#494560');r(332,60,32,5,mint);r(364,60,16,5,pink);r(300+heat*8,58,2,9,cream)}
-if(life>0){let w=msg.length*6+14,U=Math.min(476-w,Math.max(4,x-w/2));let V=train?34:y-87;box(U,V,w,17,cream);txt(msg,U+w/2,V+5,ink)}
+if(life>0){let w=msg.length*6+14,U=Math.min(476-w,Math.max(4,x-w/2));let V=train?34:y-87;if(atStove())U=206;box(U,V,w,17,cream);txt(msg,U+w/2,V+5,ink)}
 panel(5,268,470,29)
 let task=drop?'PICK UP THE SANDWICH':['GET BREAD + CHEESE','PUT IT IN THE PAN','FLIP THE SANDWICH','SERVE IT'][stage]
 txt(train?(stage>=2?'TRAIN BREAK! THE STOVE IS STILL ON':drop?'TRAIN BREAK! SANDWICH DOWN!':'TRAIN BREAK!'):wait?'WAIT FOR GREEN':task,240,273,gold)
@@ -254,12 +263,12 @@ txt(count+' MELTS  /  '+seen+' TRAINS',240,157,mint);button(mode=='pause'?'RESUM
 function start(){if(mode==='caught')return;if(dadLine){speechSynthesis.cancel();dadLine=null}clearTouch();audio??=new AudioContext();audio.resume();if(mode!='pause'){mode='play';reset();say('JUST A LIGHT SNACK.',2)}mode='play';bell(515)}
 function toggleSound(){on=!on;if(!on&&dadLine)speechSynthesis.cancel()}
 function pause(){if(mode=='play'){clearTouch();mode='pause';keys={};hold=0}else if(mode=='pause')start()}
-onkeydown=e=>{let k=e.key.toLowerCase();if(e.repeat)return;if(k=='m'){toggleSound();return}if(k=='p'||k=='escape'){pause();return}if(mode!='play'){if(k=='enter'||k==' ')start();return}keys[k]=true;goal=null;if((k=='e'||k==' ')&&!train&&!fall&&dist(...target())<35)hold=.001}
-onkeyup=e=>{let k=e.key.toLowerCase();if(mode=='play'&&(k=='e'||k==' ')&&keys[k]&&hold>0&&!train&&!fall&&dist(...target())<35)action(false);keys[k]=false}
+onkeydown=e=>{let k=e.key.toLowerCase();if(e.repeat)return;if(k=='m'){toggleSound();return}if(k=='p'||k=='escape'){pause();return}if(mode!='play'){if(k=='enter'||k==' ')start();return}keys[k]=true;goal=null;if((k=='e'||k==' ')&&!train&&!fall&&inReach())hold=.001}
+onkeyup=e=>{let k=e.key.toLowerCase();if(mode=='play'&&(k=='e'||k==' ')&&keys[k]&&hold>0&&!train&&!fall&&inReach())action(false);keys[k]=false}
 let touchMode=matchMedia('(pointer: coarse)').matches,pad=null,useId=null
 function clearTouch(){pad=null;useId=null;hold=0}
 function drawControls(){
- const active=useId!==null,ready=dist(...target())<35
+ const active=useId!==null,ready=inReach()
  g.save();g.globalAlpha=active?1:ready?.92:.68
  oval(440,229,30,30,ink);oval(440,229,27,27,active?mint:ready?gold:'#686581')
  oval(440,229,24,24,'#23213d');txt('USE',440,222,ready?cream:'#d7d4ed',2)
@@ -275,7 +284,7 @@ function drawControls(){
  }
  g.restore()
 }
-function tap(u,v){let [i,j]=target();goal=(Math.abs(i-u)<51&&(drop?Math.abs(j-v)<46:v<212))||v>267?[i,j,true]:[Math.min(459,Math.max(21,u)),Math.max(163,Math.min(262,v)),false]}
+function tap(u,v){let [i,j]=target();goal=(Math.abs((target()===stove?336:i)-u)<51&&(drop?Math.abs(j-v)<46:v<212))||v>267?[i,j,true]:[Math.min(459,Math.max(21,u)),Math.max(163,Math.min(262,v)),false]}
 
 c.oncontextmenu=e=>e.preventDefault()
 c.onpointerdown=e=>{
@@ -305,7 +314,7 @@ function release(e){
  const valid=e.type==='pointerup'&&mode==='play'&&!train
  if(useId===e.pointerId){
   useId=null
-  if(valid&&dist(...target())<35)action(false)
+  if(valid&&inReach())action(false)
   hold=0
  }
  if(pad?.id===e.pointerId){
