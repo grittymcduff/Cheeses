@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Midnight Melt - The 2 AM Express</title>
-<style>*{margin:0}body{background:#080919;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,160dvh);image-rendering:pixelated;touch-action:none;cursor:pointer;outline:none}</style>
+<style>*{margin:0}body{background:#080919;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,160dvh);image-rendering:pixelated;touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-user-select:none;cursor:pointer;outline:none}</style>
 <canvas width=480 height=300 aria-label="Midnight Melt. Press Enter to start. Move with arrows or WASD, hold E for quiet actions, or tap a target. P pauses. M toggles audio."></canvas>
 <script>
 const c=document.querySelector('canvas'),g=c.getContext('2d'),ink='#100f24',cream='#fff0c2',gold='#ffbc42',mint='#6be4c9',pink='#ff7068',round=Math.round,{sin,cos,PI}=Math
@@ -11,8 +11,26 @@ function poly(k,...p){g.fillStyle=k;g.beginPath();for(let i=0;i<p.length;i+=2)g.
 const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.!?:-+'/",font="0e11111f111111 1e11111e11111e 0f10101010100f 1e11111111111e 1f10101e10101f 1f10101e101010 0f10101711110f 1111111f111111 1f04040404041f 0702020212120c 11121418141211 1010101010101f 111b1515111111 11191513111111 0e11111111110e 1e11111e101010 0e11111115120d 1e11111e141211 0f10100e01011e 1f040404040404 1111111111110e 11111111110a04 11111115151b11 11110a040a1111 11110a04040404 1f01020408101f 0e11131519110e 040c040404040e 0e11010204081f 1e01010e01011e 02060a121f0202 1f10101e01011e 0e10101e11110e 1f010204080808 0e11110e11110e 0e11110f01010e 00000000000606 04040404040004 0e110102040004 00040000000400 0000001f000000 0004041f040400 04040800000000 01010204081010".split(' ').map(f=>f.match(/../g).map(a=>parseInt(a,16)))
 function txt(s,x,y,k=cream,z=1,left=false,title=false){s=String(s);if(!left)x-=Math.floor((s.length*6-1)*z/2);for(let ch of s){font[letters.indexOf(ch)]?.forEach((v,j)=>{for(let i=0;i<5;i++)if(v&(16>>i))r(x+i*z+(title?7-j:0),y+j*z,z+(title?2:0),z,k)});x+=6*z}}
 let seed=42;function rand(n){seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)}
+let fall=0,catGoal=null,catRest=0,catDir=-1,catSpeed=0
+function moveCat(dt){
+ if(catRest>0){catRest-=dt;return}
+ if(!catGoal){
+  catGoal=Math.random()<.13?[x,y]:[32+Math.random()*406,170+Math.random()*85]
+  catSpeed=55+Math.random()*140
+ }
+ const dx=catGoal[0]-catX,dy=catGoal[1]-catY,d=Math.hypot(dx,dy)
+ if(d<=catSpeed*dt){catGoal=null;catRest=.15+Math.random()*1.65;return}
+ catDir=dx<0?-1:1;catX+=dx/d*catSpeed*dt;catY+=dy/d*catSpeed*dt
+}
+function trip(){
+ clearTouch();goal=null;walking=false;catWait=4;fall=1.1
+ catRest=0;catGoal=[x<240?433:45,176+Math.random()*70];catSpeed=262
+ if(stage===1&&!drop)drop=[x,y]
+ loud(29,'MRRROWW!');bell(480,.22,'sawtooth',.06,1050);bell(1140,.62,'triangle',.14,235)
+ setTimeout(()=>bell(110,.31,'triangle',.15,35),170)
+}
 let mode='intro',t=0,a=0,x,y,face,noise,count,stage,heat,next,train,drop,catX,catY,catWait,msg,life,goal,hold,walking,keys={},audio,on=true,reason,flash,door,step,seen
-function reset(){x=mode=='intro'?53:104;y=228;face=1;t=noise=count=stage=heat=train=catWait=life=hold=flash=door=step=seen=0;next=7;goal=drop=null;walking=false;keys={};catX=431;catY=220}
+function reset(){fall=catRest=0;catGoal=null;catDir=-1;x=mode=='intro'?53:104;y=228;face=1;t=noise=count=stage=heat=train=catWait=life=hold=flash=door=step=seen=0;next=7;goal=drop=null;walking=false;keys={};catX=431;catY=220}
 reset()
 function bell(hz,d=.12,type='square',vol=.035,end=hz){if(!audio||!on)return;let o=audio.createOscillator(),v=audio.createGain(),now=audio.currentTime;o.type=type;o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(end,now+d);v.gain.value=vol;v.gain.exponentialRampToValueAtTime(.0001,now+d);o.connect(v).connect(audio.destination);o.start();o.stop(now+d)}
 function tune(notes){notes.forEach((n,i)=>setTimeout(()=>bell(n,.22),i*105))}
@@ -76,7 +94,7 @@ r(3,-42,8,2,ink);r(4,-39,6,2,'#bc6353')
 if(parent===2){r(-9,-60,21,6,skin);r(0,-44,13,3,'#58333c')}else if(parent){oval(-9,-64,8,6,'#a9a1ae');r(-12,-59,26,4,'#aca4ad')}
 if(train&&!walking&&!parent){box(-13,-64,29,27,'#362338');r(-10,-61,13,2,'#5b3946');r(-10,-40,23,4,skin);r(-8,-34,19,11,shirt)} if(!parent&&stage==1&&!drop)toast(18,-21)
 g.restore()}
-function cat(){g.save();g.translate(round(catX),round(catY));g.scale(mode=='intro'||cos(t*.65)<0?-1:1,1);oval(0,0,15,3,'#100e2277')
+function cat(){g.save();g.translate(round(catX),round(catY));g.scale(mode=='intro'||catDir<0?-1:1,1);oval(0,0,15,3,'#100e2277')
 for(let i=0;i<13;i++)r(-9-i*.7+sin(i*.4+a*3)*2,-7-i,4,4,ink)
 box(-12,-13,22,12,'#3a2d49');for(let i of [-9,4])r(i,-4,4,5,ink)
 box(1,-19,14,14,'#33263c');for(let i of [1,10]){poly(ink,i,-17,i+1,-24,i+5,-17);r(i+2,-14,3,3,gold)}
@@ -102,19 +120,22 @@ if(count===3&&mode=='play'){mode='won';walking=false;tune([523,659,784,1047])}
 function update(dt){
 if(mode!=='play')return
 t+=dt;life-=dt;flash-=dt;door-=dt;catWait-=dt;noise=Math.max(0,noise-dt*1.8)
-catX=239+174*sin(t*.65);catY=201+30*cos(t*1.33)
+moveCat(dt);fall=Math.max(0,fall-dt)
 if(stage>=2){heat+=dt;if(heat>=10){bell(1300,1);lose('BURNT TOAST. SMOKE ALARM.');return}
 if(Math.floor(heat*5)!=Math.floor((heat-dt)*5))bell(800+rand(400),.07,'sawtooth',.008)}
-if(t>=next){train=4.5;seen++;next=t+21;goal=null;hold=0;if(stage==1)drop=[x,y];say(['OH MAN. A TRAIN!','THAT IS A DIESEL!','LOOK AT HER GO!'][(seen-1)%3],4.5);for(let i of [330,393,495])bell(i,1.8,'triangle',.09,i*.93)}
+if(t>=next){clearTouch();train=4.5;seen++;next=t+21;goal=null;hold=0;if(stage==1&&!drop)drop=[x,y];say(['OH MAN. A TRAIN!','THAT IS A DIESEL!','LOOK AT HER GO!'][(seen-1)%3],4.5);for(let i of [330,393,495])bell(i,1.8,'triangle',.09,i*.93)}
 let dx=0,dy=0,auto=false
-if(train){train=Math.max(0,train-dt);dx=230-x;dy=164-y;if(Math.hypot(dx,dy)<6)dx=dy=0;if(Math.floor(train*6)!=Math.floor((train+dt)*6))bell(95,.12,'triangle',.08,38)}
+if(train)train=Math.max(0,train-dt)
+if(fall>0)return
+if(train){dx=230-x;dy=164-y;if(Math.hypot(dx,dy)<6)dx=dy=0;if(Math.floor(train*6)!=Math.floor((train+dt)*6))bell(95,.12,'triangle',.08,38)}
+else if(pad){dx=pad.dx;dy=pad.dy}
 else if(goal){dx=goal[0]-x;dy=goal[1]-y;if(Math.hypot(dx,dy)<4){dx=dy=0;auto=goal[2];if(!auto)goal=null}}
 else{dx=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0);dy=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)}
 let len=Math.hypot(dx,dy);walking=len>0
 if(len){let speed=train?222:keys.shift?145:91;x=Math.max(21,Math.min(459,x+dx/len*speed*dt));y=Math.max(163,Math.min(262,y+dy/len*speed*dt));if(dx)face=Math.sign(dx);step+=dt*speed*.13;if(keys.shift&&!train)noise+=dt*10}
-if(catWait<=0&&Math.hypot(x-catX,(y-catY)*1.6)<23){catWait=4;loud(27,'MRRROWW!');bell(790,.55,'triangle',.11,180);if(mode!='play')return}
+if(catWait<=0&&Math.hypot(x-catX,(y-catY)*1.6)<22){trip();return}
 if(noise>=100){lose('STOMPING AT 2 AM');return}
-if(!train&&dist(...target())<35&&(keys.e||keys[' ']||auto)&&!(stage>=2&&heat<4)){hold+=dt;if(hold>=.7){action(true);keys.e=keys[' ']=false}}
+if(!train&&dist(...target())<35&&(keys.e||keys[' ']||useId!==null||auto)&&!(stage>=2&&heat<4)){hold+=dt;if(hold>=.7){action(true);useId=null;keys.e=keys[' ']=false}}
 else hold=0
 }
 function panel(u,v,w,h){box(u,v,w,h,'#1d1d38');r(u+3,v+2,w-6,1,'#49445c')}
@@ -129,7 +150,14 @@ function button(s,v){let w=s.length*12+34;box(240-w/2,v,w,27,'#b85224');box(240-
 function draw(){
 room()
 if(drop)toast(...drop)
-if(catY<y)cat();guy(x,y,face);if(catY>=y)cat()
+if(catY<y)cat()
+if(fall>0){
+ const tilt=Math.min(1,(1.1-fall)*5,fall*4)
+ g.save();g.translate(x,y);g.rotate((x<240?1:-1)*1.46*tilt);guy(0,0,face);g.restore()
+ for(let i=0;i<3;i++)txt('+',x+(x<240?49:-49)+12*cos(a*7+i*2),y-27+6*sin(a*7+i*2),gold)
+}else guy(x,y,face)
+if(catY>=y)cat()
+if(drop&&dist(...drop)<28)toast(...drop)
 if(mode=='lost'){r(417,42,55,112,'#ffbd72');guy(442,168,-1,true);guy(407,183,-1,2)}
 hud()
 if(mode=='intro'){
@@ -139,7 +167,7 @@ for(let j=4;j>=0;j--)txt(s,236,174+j,j?'#a7402c':cream,4,false,true)
 txt('MELT',344,174,gold,4,false,true)
 txt("MAKE 3 GRILLED CHEESES. DON'T WAKE THE PARENTS.",240,215,cream)
 button('START SNEAKING',232)
-txt('TAP TO PLAY  /  WASD + E  /  P PAUSE',240,276,'#cfcbe5')
+txt(touchMode?'DRAG TO MOVE  /  HOLD USE TO SNEAK':'TAP TO PLAY  /  WASD + E  /  P PAUSE',240,276,'#cfcbe5')
 }else if(mode=='play'){
 let [u,v]=target(),near=dist(u,v)<35,wait=stage>=2&&heat<4
 if(!train){let l=drop?v-15:90,b=l+round(2*sin(a*5));poly(ink,u-9,b-8,u+9,b-8,u,b+3);poly(gold,u-6,b-6,u+6,b-6,u,b)}
@@ -148,9 +176,10 @@ if(life>0){let w=msg.length*6+14,U=Math.min(476-w,Math.max(4,x-w/2));let V=train
 panel(5,268,470,29)
 let task=drop?'PICK UP THE SANDWICH':['GET BREAD + CHEESE','PUT IT IN THE PAN','FLIP THE SANDWICH','SERVE IT'][stage]
 txt(train?(stage>=2?'TRAIN BREAK! THE STOVE IS STILL ON':drop?'TRAIN BREAK! SANDWICH DOWN!':'TRAIN BREAK!'):wait?'WAIT FOR GREEN':task,240,273,gold)
-txt(train?'HE REALLY LIKES TRAINS':wait?'KEEP AN EYE ON THE CAT':near?'HOLD E FOR QUIET  /  TAP E FOR FAST + LOUD':'TAP THE TARGET OR WALK WITH WASD / ARROWS',240,285)
+txt(fall?'CAT COLLISION! GETTING BACK UP...':train?'HE REALLY LIKES TRAINS':wait?'KEEP AN EYE ON THE CAT':touchMode?(near?'HOLD USE FOR QUIET / TAP FOR LOUD':'DRAG TO MOVE / TAP A TARGET TO USE'):near?'HOLD E FOR QUIET  /  TAP E FOR FAST + LOUD':'TAP THE TARGET OR WALK WITH WASD / ARROWS',240,285)
 if(hold)r(140,294,200*hold/.7,2,mint)
 if(next-t<3)txt('TRAIN IN '+Math.ceil(next-t),227,84,gold)
+if(touchMode&&!train&&!fall)drawControls()
 if(noise>60)txt('WHO IS UP?',442,63,pink)
 }else{
 r(0,0,480,300,'#09081985');panel(72,84,336,140)
@@ -158,11 +187,69 @@ txt(mode=='won'?'MELT MASTER':mode=='lost'?'GO TO BED!':'PAUSED',240,103,gold,3)
 txt(mode=='won'?'THREE MELTS. ZERO CONSEQUENCES.':mode=='lost'?reason:'EVEN THE TRAIN IS WAITING',240,139)
 txt(count+' MELTS  /  '+seen+' TRAINS',240,157,mint);button(mode=='pause'?'RESUME':'PLAY AGAIN',181)
 }}
-function start(){audio??=new AudioContext();audio.resume();if(mode!='pause'){mode='play';reset();say('JUST A LIGHT SNACK.',2)}mode='play';bell(515)}
-function pause(){if(mode=='play'){mode='pause';keys={};hold=0}else if(mode=='pause')start()}
-onkeydown=e=>{let k=e.key.toLowerCase();if(e.repeat)return;if(k=='m'){on=!on;return}if(k=='p'||k=='escape'){pause();return}if(mode!='play'){if(k=='enter'||k==' ')start();return}keys[k]=true;goal=null;if((k=='e'||k==' ')&&!train&&dist(...target())<35)hold=.001}
-onkeyup=e=>{let k=e.key.toLowerCase();if(mode=='play'&&(k=='e'||k==' ')&&keys[k]&&hold>0&&!train&&dist(...target())<35)action(false);keys[k]=false}
-c.onpointerdown=e=>{let b=c.getBoundingClientRect(),u=(e.clientX-b.left)*480/b.width,v=(e.clientY-b.top)*300/b.height;if(u>439&&v<37){on=!on;return}if(mode!='play'){start();return}if(v<33){pause();return}if(train)return;let [i,j]=target();goal=(Math.abs(i-u)<51&&(drop?Math.abs(j-v)<46:v<212))||v>267?[i,j,true]:[Math.min(459,Math.max(21,u)),Math.max(163,Math.min(262,v)),false]}
+function start(){clearTouch();audio??=new AudioContext();audio.resume();if(mode!='pause'){mode='play';reset();say('JUST A LIGHT SNACK.',2)}mode='play';bell(515)}
+function pause(){if(mode=='play'){clearTouch();mode='pause';keys={};hold=0}else if(mode=='pause')start()}
+onkeydown=e=>{let k=e.key.toLowerCase();if(e.repeat)return;if(k=='m'){on=!on;return}if(k=='p'||k=='escape'){pause();return}if(mode!='play'){if(k=='enter'||k==' ')start();return}keys[k]=true;goal=null;if((k=='e'||k==' ')&&!train&&!fall&&dist(...target())<35)hold=.001}
+onkeyup=e=>{let k=e.key.toLowerCase();if(mode=='play'&&(k=='e'||k==' ')&&keys[k]&&hold>0&&!train&&!fall&&dist(...target())<35)action(false);keys[k]=false}
+let touchMode=matchMedia('(pointer: coarse)').matches,pad=null,useId=null
+function clearTouch(){pad=null;useId=null;hold=0}
+function drawControls(){
+ const active=useId!==null,ready=dist(...target())<35
+ g.save();g.globalAlpha=active?1:ready?.92:.68
+ oval(440,229,30,30,ink);oval(440,229,27,27,active?mint:ready?gold:'#686581')
+ oval(440,229,24,24,'#23213d');txt('USE',440,222,ready?cream:'#d7d4ed',2)
+ if(active)r(422,241,36*hold/.7,3,mint)
+ if(pad){
+  const {cx,cy,dx,dy}=pad
+  g.translate(cx,cy);g.globalAlpha=.78
+  oval(0,0,36,36,ink);oval(0,0,34,34,'#675f83');oval(0,0,32,32,'#26243f')
+  for(const v of [-dy,dx,dy,-dx]){
+   poly(v>.25?gold:cream,-6,-21,0,-29,6,-21);g.rotate(PI/2)
+  }
+  oval(dx*17,dy*17,12,12,ink);oval(dx*17,dy*17,10,10,gold);oval(dx*17-2,dy*17-3,4,3,cream)
+ }
+ g.restore()
+}
+function tap(u,v){let [i,j]=target();goal=(Math.abs(i-u)<51&&(drop?Math.abs(j-v)<46:v<212))||v>267?[i,j,true]:[Math.min(459,Math.max(21,u)),Math.max(163,Math.min(262,v)),false]}
+
+c.oncontextmenu=e=>e.preventDefault()
+c.onpointerdown=e=>{
+ let b=c.getBoundingClientRect(),u=(e.clientX-b.left)*480/b.width,v=(e.clientY-b.top)*300/b.height
+ if(e.pointerType==='touch')touchMode=true
+ if(u>439&&v<37){on=!on;return}
+ if(mode!='play'){start();return}
+ if(v<33){pause();return}
+ if(train||fall)return
+ if(e.pointerType!=='touch'){tap(u,v);return}
+ c.setPointerCapture(e.pointerId)
+ if(Math.hypot(u-440,v-229)<34){
+  if(useId===null){useId=e.pointerId;goal=null;hold=0}
+  return
+ }
+ if(pad)return
+ goal=null
+ pad={id:e.pointerId,u,v,x:e.clientX,y:e.clientY,cx:Math.round(Math.max(37,Math.min(443,u))),cy:Math.round(Math.max(38,Math.min(261,v))),dx:0,dy:0,moved:false,time:performance.now()}
+}
+c.onpointermove=e=>{
+ if(pad?.id!==e.pointerId)return
+ let dx=e.clientX-pad.x,dy=e.clientY-pad.y,d=Math.hypot(dx,dy)
+ if(d<8){pad.dx=pad.dy=0;return}
+ pad.moved=true;pad.dx=dx/d;pad.dy=dy/d
+}
+function release(e){
+ const valid=e.type==='pointerup'&&mode==='play'&&!train
+ if(useId===e.pointerId){
+  useId=null
+  if(valid&&dist(...target())<35)action(false)
+  hold=0
+ }
+ if(pad?.id===e.pointerId){
+  if(valid&&!pad.moved&&performance.now()-pad.time<260&&useId===null)tap(pad.u,pad.v)
+  pad=null
+ }
+}
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=release
+window.addEventListener('resize',clearTouch)
 onblur=()=>{if(mode=='play')pause()}
 let last=0;function frame(ms){let dt=Math.min(.04,(ms-last)/1000);last=ms;if(mode!='pause')a+=dt;update(dt);draw();requestAnimationFrame(frame)}requestAnimationFrame(frame)
 </script></html>
