@@ -8,7 +8,7 @@ function box(x,y,w,h,k,b=ink){r(x+2,y,w-4,h,b);r(x,y+2,w,h-4,b);r(x+1,y+1,w-2,h-
 function oval(x,y,a,b,k){for(let j=-b;j<=b;j++){let d=round(a*Math.sqrt(1-j*j/b/b));r(x-d,y+j,2*d+1,1,k)}}
 function glow(x,y,d,k){let a=g.createRadialGradient(x,y,0,x,y,d);a.addColorStop(0,k);a.addColorStop(1,'transparent');r(x-d,y-d,d*2,d*2,a)}
 function poly(k,...p){g.fillStyle=k;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(round(p[i]),round(p[i+1]));g.closePath();g.fill()}
-const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.!?:-+'/",font="0e11111f111111 1e11111e11111e 0f10101010100f 1e11111111111e 1f10101e10101f 1f10101e101010 0f10101711110f 1111111f111111 1f04040404041f 0702020212120c 11121418141211 1010101010101f 111b1515111111 11191513111111 0e11111111110e 1e11111e101010 0e11111115120d 1e11111e141211 0f10100e01011e 1f040404040404 1111111111110e 11111111110a04 11111115151b11 11110a040a1111 11110a04040404 1f01020408101f 0e11131519110e 040c040404040e 0e11010204081f 1e01010e01011e 02060a121f0202 1f10101e01011e 0e10101e11110e 1f010204080808 0e11110e11110e 0e11110f01010e 00000000000606 04040404040004 0e110102040004 00040000000400 0000001f000000 0004041f040400 04040800000000 01010204081010".split(' ').map(f=>f.match(/../g).map(a=>parseInt(a,16)))
+const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.!?:-+'/,$",font="0e11111f111111 1e11111e11111e 0f10101010100f 1e11111111111e 1f10101e10101f 1f10101e101010 0f10101711110f 1111111f111111 1f04040404041f 0702020212120c 11121418141211 1010101010101f 111b1515111111 11191513111111 0e11111111110e 1e11111e101010 0e11111115120d 1e11111e141211 0f10100e01011e 1f040404040404 1111111111110e 11111111110a04 11111115151b11 11110a040a1111 11110a04040404 1f01020408101f 0e11131519110e 040c040404040e 0e11010204081f 1e01010e01011e 02060a121f0202 1f10101e01011e 0e10101e11110e 1f010204080808 0e11110e11110e 0e11110f01010e 00000000000606 04040404040004 0e110102040004 00040000000400 0000001f000000 0004041f040400 04040800000000 01010204081010 00000000060604 040f140e051e04".split(' ').map(f=>f.match(/../g).map(a=>parseInt(a,16)))
 function txt(s,x,y,k=cream,z=1,left=false,title=false){s=String(s);if(!left)x-=Math.floor((s.length*6-1)*z/2);for(let ch of s){font[letters.indexOf(ch)]?.forEach((v,j)=>{for(let i=0;i<5;i++)if(v&(16>>i))r(x+i*z+(title?7-j:0),y+j*z,z+(title?2:0),z,k)});x+=6*z}}
 let seed=42;function rand(n){seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)}
 let fall=0,catGoal=null,catRest=0,catDir=-1,catSpeed=0
@@ -464,21 +464,146 @@ const crew=['Adam','John','Steve','Tim'], fabrics=[mint,gold,pink,cream], seats=
 const banter=[
 [[0,'Boys. Mobile games?'],[2,"I'd rather get kidnapped by a helicopter"],[1,'No']],
 [[1,'Someone work from a hot tub'],[2,'Wish I still had that hot tub'],[3,"lol I'm in"]],
-[[2,'Meeting is wrapping up'],[2,'Toss me an invite Cronin'],[0,'Someone send an invite']],
 [[0,'How were games?'],[2,'Oof...games were oof']],
-[[3,'Anyone up for games today?'],[3,'Saw something the other day and want to try it.'],[2,"I'm off and on meetings till 3"]],
 [[2,'Serves you right for a work trip'],[0,'You literally abandoned us'],[3,'lol that makes my record - like 683 nights and 1 I think.']],
-[[0,'Games tonight?'],[2,"Yeah I'm in"],[1,'Maybe.']],
-[[2,'Literally just rolled through my reels lol'],[3,'lol']],
-[[0,'games tonight?'],[3,'Obvi'],[3,'when?']],
-[[1,'I was literally watching this reel when you sent that'],[2,'No dude']],
-[[3,'game tonight?'],[2,'Yeah bruh'],[0,'Yessuh']],
-[[0,'Been a bit. Games tonight?'],[3,'Yuh. Stream tonight?'],[0,'Down for whatever']],
-[[1,'Steve when he says he has school work'],[0,'Tim just literally developed a game']]
+[[1,'Steve when he says he has school work'],[0,'Tim just literally developed a game']],
+[[1,"You never had one? Welcome to not being poor. Lol"],[3,"lol mostly because it means a full kitchen renovation"]],
+[[2,"After this triple IPA?   Sure...why not"],[3,"My boy."]],
+[[3,"Are you a loud mechanical keyboard type?"],[2,"Is that one silent?"]],
+[[1,"Did I just get to heavens waiting room? Lol"],[0,"Maines State tree is a casket bro"]],
+[[2,"I'll get drunk like normal"],[3,"This guy."]],
+[[3,"John you want a room? I can feel the fomo."],[0,"Can I use the chair in the room?"],[1,"Yeah. We can FaceTime while in it"]],
+[[0,"Here is the excuse"],[3,"I hate it here"]],
+[[3,"Double espresso, down the hatch."],[1,"I had coffee around 5:00"]],
+[[2,"Suck my nuts"],[3,"you are still a mother fucker."],[2,"Per my last email"]],
+[[2,"They do food food?  Or just breakfast and lunch"],[3,"Food food"]],
+[[3,"You have a kid playing football?"],[1,"Lol! Nah.. dance"]],
+[[3,"Are you dead Adam?"],[0,"Nah at the beach"]],
+[[3,"Yeah you guys are the worst"],[2,"You're the worst...this guy"]],
+[[1,"Fucking 14 dude!!"],[2,"They're old...not us"]],
+[[3,"burger with short ribs and gravy"],[2,"Looked bad ass"]],
+[[1,"I bet that kid plays warzone and trolls his opponents."],[3,"And screams at his teammates when he gets knocked."]],
+[[1,"How was arcing last night?"],[3,"Twas productive. We took shots at a queen."]],
+[[3,"I hear this in my sleep now"],[2,"swear I just heard an arc beacon outside"]],
+[[2,"Tim, how longs it take to make a fucking sandwich"],[3,"made noodles instead"]],
+[[0,"Is that from the subs that person gave you?"],[3,"I need a hundred more of these and I can buy my very own robot vacuum"]],
+[[1,"Have you tried screaming in it to test how the sound bounces?"],[2,"I did yell, but no door so it's a little weird lol"]],
+[[3,"Neat - How long?"],[1,"really fucking long"]],
+[[2,"Oh that's right.  Headed to the land of the old"],[0,"Gonna be old as fuck boi"]],
+[[2,"John, we drinking?"],[1,"After my meeting"]],
+[[2,"No shit...it just cut out.  So I don't know if you guys are dead or not"],[3,"nope, we're here."]],
+[[1,"Is there ever a point when the silver surfer is a woman in the comics? No."],[2,"Apparently there is"]],
+[[3,"yo this campaign is fucking lit."],[2,"Imma tell you boys right now.  The next soup craze gonna be Thai Boat noodles."]],
+[[3,"Who's going to livestream it so I can join th Xbox party?"],[1,"Sounds intimate"]],
+[[3,"Fair enough. Enjoy boys"],[2,"go spend time with your wife"]],
+[[0,"No work tomorrow maybe"],[1,"What. A. Man."]],
+[[2,"Could it be something new for us?!?"],[1,"Looks like destiny"]],
+[[0,"This is what I imagine Steve does for work."],[2,"but with green shoes"]],
+[[2,"bro it shows $40 for sea of thieves. pass"],[3,"Oh you fucking poooooor"]],
+[[3,"Holy shit, I opened IG expecting boobs at 1 am"],[0,"Jesus Christ"]],
+[[3,"I need this for my backyard. Home office and a bar in one?"],[1,"Hell yeah"]],
+[[0,"lol arc raiders is down?"],[3,"Yes. Yes it is."]],
+[[3,"left him and the leaper and the other hornets."],[1,"I rage quit right after that. I was fucking pissed"]],
+[[1,"Come across any other raiders?"],[0,"Tons. All helpful lol"]],
+[[1,"Ask if they want to watch you raid."],[3,"I hope they kick your Xbox."]],
+[[2,"lol... wellness check"],[1,"The Xbox is still alive"]],
+[[3,"Peak performance"],[1,"Shit. Off by a mile"]],
+[[3,"What did you guys even drink?"],[2,"Just beers lol"]],
+[[2,"how tf did the post office lose it for 2 years?"],[3,"No clue"]],
+[[2,"Adam...what is happening"],[0,"Dude I know. What the fuck"]],
+[[3,"You boys that are packing light - want me to bring extra hoodies etc?"],[0,"Flannels?"],[0,"Fuck we shoulda done matching flannels"]],
+[[3,"some how I woke up without feeling like garbage"],[0,"Was def a little rough for a Wednesday night"],[0,"Builds character"]],
+[[0,"What are you boys doing today?"],[2,"Ur mom bitch"],[3,"lol Steve beat me to it"]],
+[[0,"Did you have a dishwasher already?"],[3,"Negative"],[0,"I was at the wedding"]],
+[[1,"Any main topic? Or just winging it?"],[2,"Average Dad's"],[2,"One main topic each week and see where it goes"]],
+[[3,"My threads feed is all hot chicks and politics"],[0,"And whatever the fuck you sent last night"],[0,"This is neither"]],
+[[2,"Tim you good?"],[3,"Yeah letting Charlie out real quick. Figured you were away from your Xbox"],[2,"Didn't realize I was on mute"]],
+[[2,"Just got home"],[3,"Beer night or whiskey night?"],[2,"I'm on whiskey"]],
+[[2,"And the guy keeps doing bong rips.  What a man"],[3,"And he left his fucking house."],[2,"Guys probably built up some tolerance.  You know, like us and bourbon"]],
+[[3,"You guys heard that? Lol"],[2,"Indeed lol"],[0,"Oh yeah we could"]],
+[[1,"Would you be able to ship?"],[3,"If I can make it up I will - but I have kids sports Saturday and Sunday"],[2,"Fuck those kids"]],
+[[1,"You know me. I hate sours but that one was awesome"],[2,"Yeah I don't see anything that looks good man"],[2,"Maybe that strawberry tee time. But it's a Berliner"]],
+[[3,"Adam, is this you?"],[0,"TWINNING"],[2,"That dude was high as fuuuuukkkk"]],
+[[1,"Did you fall asleep again?"],[3,"No but I saw the million social media posts."]],
+[[3,"oh shit my only meeting for the rest of the day was cancelled"],[1,"I might be able to hop on around 3:30 for a few games"]],
+[[1,"I had ice cream. Then fell asleep and slept for 10 hours. Lol"],[2,"Oh shit"]],
+[[0,"I imagine this is John every time he grabs a snack"],[2,"The accuracy and portrayal of John is riveting"]],
+[[2,"I jumped on you were idle.  Couch seemed comfy for a nap"],[3,"lol idle? When was I idle?"]],
+[[3,"I dont have a power rod but I will help cheese it with you."],[2,"So what I'm hearing is Tim sold you out to the Leaper.  Classic Tim"]],
+[[2,"I need to schedule a meeting.  Make a hedgehog casket and I'm free"],[3,"ITS STILL IN THE FREEZER?"]],
+[[2,"I blame that sexy ass breakfast sandwich you were strutting around.  Had to make one of my own"],[3,"bruh - its fucking lunch time."],[2,"It's brunch time hoe"]],
+[[3,"cant wait for the inevitable nap soon too"],[2,"My belly is getting full"]],
+[[1,"He saves sandwiches for dinner"],[3,"no I make them at night for snacks"]],
+[[1,"I fell asleep watching movies."],[2,"Knew that when you said watching shows and movies with the fam lol"]],
+[[3,"IM KIDDING INSTAGRAM, DONT SEND ME LAWYER ADS YOU FUCK"],[2,"I want to paint my house black now"]],
+[[2,"Your gonna want to scroll through that"],[1,"Damn. It moved"]],
+[[1,"I was literally watching this reel when you sent that"],[2,"No dude"]],
+[[0,"Every time you guys got out of a game I fell asleep"],[1,"My stream closed. I assumed you were done."]],
+[[3,"lol these we're unexpected days off my boss told me to take so I have jack shit to do."],[0,"Do a 24 hour stream. Pump those subs up"]],
+[[2,"Just have a meeting at 1:30"],[3,"word - going to go meet my boss for a beer in that case"]],
+[[0,"Your ADHD algorithm is of legend"],[3,"lol facebook is definitely more in line."]],
+[[2,"Mine has snap crackle and pop"],[3,"That is fucking infuriating."]],
+[[2,"when they had the bread ovens in house the sandwiches were dope"],[0,"Gonna door dash Taco Bell just to shit this out."]],
+[[3,"lol I did not. I was asleep by 10:30ish"],[2,"I was also in bed a bit early so you guys had real viewers!!"]],
+[[1,"grilled cheese be hittin"],[2,"The Starbucks one is top tier"]],
+[[3,"Underrated dinner, chicken patty sandwiches"],[2,"Tell me it's Chick-fil-A"]],
+[[1,"I took the best nap today. Lol! But that cabin nap is still king"],[2,"Cabin nap was top tier"]],
+[[0,"I rage quit like 3 months ago when doing duos"],[3,"And the other time when he had to apologize"]],
+[[2,"Lol...I just saw that reel!"],[1,"Makes me want my bae back."]],
+[[0,"Doing bedtime. Give me 20"],[2,"Restarting.  Got fully booted"]],
+[[2,"In a meeting now"],[3,"I love that your sending fish videos.  Warms my heart"]],
+[[2,"Get those white cheddar cheese its"],[0,"We need those white cheddar cheese its. Not extra toasty"]],
+[[1,"Good. Was up at 2:00. Worked until 11:00. Took a nap. Lol"],[3,"Dang dude"]],
+[[2,"I'm tired af.  But nothing a nap won't remedy"],[3,"lol I mean because I just chugged a full pour of Weller."]],
+[[1,"4 hour nap and chick-fil-a. Winning"],[2,"Quads?"]],
+[[2,"Fries, pork? Bbq sauce, cheese"],[3,"Pulled pork loaded French fries"]],
+[[0,"Just golfed 18 and drank all day. Might be asleep"],[2,"This fucking guy"],[2,"Get your nap in bitch"],[1,"Adam is winning with this life thing"]],
+[[3,"Tell your mother I love her too"],[2,"I will brother"]],
+[[2,"Damn...wish my wife would write a song about my dong"],[3,"lol what the fuck"]],
+[[0,"I hate this game"],[2,"I forgot how much I miss jumping"]],
+[[1,"When I talk to my wife"],[0,"Me when I talk. All the time"]],
+[[0,"lol my kid loves those waters"],[2,"Our fridge is stacked with them too.  Costco packs baby"]],
+[[3,"but I did politely call him a dumbass in public."],[1,"I love doing that in a group chat"]],
+[[1,"Getting setup. Might have to hop off later for a bit when my wife gets home."],[2,"How domestic of you too"]],
+[[2,"I hate, I hate, I hate to say it.  But that new cod looks pretty great"],[1,"You shut your whore mouth"]],
+[[3,"Also tell your Mom to like and subscribe"],[0,"Tell your mom to stay blessed please"]],
+[[1,"Found my zippo my wife got me almost 20 years ago."],[3,"Hell yeah"]],
+[[3,"imagine if my wife saw that before I did"],[2,"Need to send it to her...get ahead of it"]],
+[[0,"Shared that one with my wife. Pray for me"],[2,"Lolololol"]]
 ]
+
+const deckKey='melt-lounge-v2-'+banter.length
+let queue=[],previous=-1
+try{
+ const saved=JSON.parse(localStorage.getItem(deckKey))
+ if(saved && Array.isArray(saved.queue) && saved.queue.every(i=>Number.isInteger(i)&&banter[i]) && new Set(saved.queue).size===saved.queue.length){
+  queue=saved.queue;previous=saved.previous
+ }
+}catch{}
+function nextChat(){
+ if(!queue.length){
+  queue=banter.map((_,i)=>i)
+  for(let i=queue.length-1;i;i--){
+   let j=Math.floor(Math.random()*(i+1))
+   ;[queue[i],queue[j]]=[queue[j],queue[i]]
+  }
+  if(queue.at(-1)===previous)queue.reverse()
+ }
+ previous=queue.pop()
+ try{localStorage.setItem(deckKey,JSON.stringify({queue,previous}))}catch{}
+ return previous
+}
+function captionLines(line){
+ const rows=['']
+ for(const word of line.toUpperCase().split(/ +/)){
+  if(rows.at(-1).length+word.length>64)rows.push(word)
+  else rows[rows.length-1]+=(rows.at(-1)?' ':'')+word
+ }
+ return rows
+}
 function enterDen(){
  clearTouch();keys={};goal=null;walking=false
- den={u:454,v:230,time:0,sit:0,bag:[],last:-1,line:0,wait:1.3}
+ den={u:454,v:230,time:0,sit:0,last:-1,line:0,wait:1.3}
 }
 function standUp(){
  den.sit=0;den.speech=null;den.wait=1.3;den.line=0;den.u=405;den.v=231;den.to=null;keys={}
@@ -495,16 +620,9 @@ function denTick(dt){
   let prev=d.sit;d.sit+=dt
   if(prev<.8&&d.sit>=.8)bell(620,.1,'triangle',.04,980)
   if((d.wait-=dt)>0)return
-  if(!d.line){
-   if(!d.bag.length){
-    d.bag=banter.map((_,i)=>i)
-    for(let i=d.bag.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[d.bag[i],d.bag[j]]=[d.bag[j],d.bag[i]]}
-    if(d.bag.at(-1)===d.last)d.bag.reverse()
-   }
-   d.last=d.bag.pop()
-  }
+  if(!d.line)d.last=nextChat()
   d.speech=banter[d.last][d.line++]
-  d.wait=2.1+d.speech[1].length*.05
+  d.rows=captionLines(d.speech[1]);d.wait=1.85+d.speech[1].length*.051
   if(d.line===banter[d.last].length){d.line=0;d.wait+=1.2}
   return
  }
@@ -589,7 +707,8 @@ function drawDen(){
  if(!d.sit)guy(d.u,d.v,face)
  if(d.speech){
  let [i,line]=d.speech
- panel(28,9,424,41);txt(crew[i].toUpperCase(),44,16,fabrics[i],1,true);txt(line.toUpperCase(),44,32,cream,1,true)
+ panel(28,4,424,47);txt(crew[i].toUpperCase(),44,10,fabrics[i],1,true)
+ d.rows.forEach((row,j)=>txt(row,44,24+j*11,cream,1,true))
  poly(fabrics[i],seats[i]-5,51,seats[i]+5,51,seats[i],57)
  }
  if(d.sit){panel(356,275,119,22);txt('E  STAND UP',415,283,cream)}
