@@ -13,6 +13,42 @@ function txt(s,x,y,k=cream,z=1,left=false,title=false){s=String(s);if(!left)x-=M
 let seed=42;function rand(n){seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)}
 let fall=0,catGoal=null,catRest=0,catDir=-1,catSpeed=0
 let feast=0,loot=false,eyeing=0
+let stun=0,kickTime=0,kickDir=1,bumpX=0,bumpY=0
+function kickReady(){
+ return mode==='play'&&!train&&!fall&&!stun&&Math.hypot(catX-x,1.45*(catY-y))<=62
+}
+function kickCat(){
+ if(!kickReady()){
+  if(!train&&!fall&&!stun)say('GET CLOSER TO THE CAT.',1)
+  return
+ }
+ kickDir=catX<x?-1:1;face=kickDir;kickTime=.32;stun=10
+ bumpX=kickDir*24;bumpY=catY<y?-9:9
+ eyeing=0;catRest=0;catWait=0
+ if(!loot)catGoal=null
+ bell(240,.24,'triangle',.07,720);bell(640,.36,'sine',.05,135)
+ say('CAT.EXE HAS STOPPED.',1.3)
+}
+function tickStun(dt){
+ stun=Math.max(0,stun-dt)
+ if(stun<.000001){stun=0;catWait=1;return}
+ const delta=Math.min(kickTime,dt)
+ kickTime-=delta
+ catX=Math.max(25,Math.min(455,catX+bumpX*delta/.32))
+ catY=Math.max(166,Math.min(255,catY+bumpY*delta/.32))
+}
+function kickButton(){
+ const ready=kickReady()
+ panel(413,95,64,37)
+ if(stun){
+  txt('STUN '+Math.ceil(stun)+'S',445,104,mint)
+  r(420,119,50,4,'#494560');r(420,119,stun*5,4,mint)
+ }else{
+  box(416,98,58,31,ready?gold:'#373551')
+  txt('KICK',445,103,ready?ink:'#bbb7cf',2)
+  txt(ready?(touchMode?'TAP':'K KEY'):'TOO FAR',445,119,ready?ink:'#bbb7cf')
+ }
+}
 function moveCat(dt){
  if(feast>0){
   const old=feast;feast=Math.max(0,feast-dt)
@@ -34,13 +70,13 @@ function moveCat(dt){
 
  if(catRest>0){catRest-=dt;return}
  if(!catGoal){
-  catGoal=Math.random()<.13?[x,y]:[32+Math.random()*406,170+Math.random()*85]
-  catSpeed=55+Math.random()*140
+  catGoal=Math.random()<.045?[x,y]:[32+Math.random()*406,170+Math.random()*85]
+  catSpeed=48+Math.random()*110
  }
  const dx=catGoal[0]-catX,dy=catGoal[1]-catY,d=Math.hypot(dx,dy)
  if(d<=catSpeed*dt){
  if(loot){loot=false;feast=2.4;catDir=catX>240?-1:1}
- catGoal=null;catRest=prop===0&&propTime>0?3:.15+Math.random()*1.65;return}
+ catGoal=null;catRest=prop===0&&propTime>0?3:.5+Math.random()*1.8;return}
  catDir=dx<0?-1:1;catX+=dx/d*catSpeed*dt;catY+=dy/d*catSpeed*dt
 }
 function trip(){
@@ -423,7 +459,7 @@ function trophyButton(){
  txt(record.earned.length+'/'+badges.length,331,14,cream)
 }
 let mouseAt=Infinity
-function reset(){mouseAt=12.5+Math.random()*6+(Math.random()<.5?0:21);newNight();hat=false;hand=found=0;feast=eyeing=0;loot=false;propTime=splashes=0;escapePlan='';fall=catRest=0;catGoal=null;catDir=-1;x=mode=='intro'?53:104;y=228;face=1;t=noise=count=stage=heat=train=catWait=life=hold=flash=door=step=seen=0;next=7;goal=drop=null;walking=false;keys={};catX=431;catY=220}
+function reset(){stun=kickTime=0;mouseAt=12.5+Math.random()*6+(Math.random()<.5?0:21);newNight();hat=false;hand=found=0;feast=eyeing=0;loot=false;propTime=splashes=0;escapePlan='';fall=catRest=0;catGoal=null;catDir=-1;x=mode=='intro'?53:104;y=228;face=1;t=noise=count=stage=heat=train=catWait=life=hold=flash=door=step=seen=0;next=7;goal=drop=null;walking=false;keys={};catX=431;catY=220}
 reset()
 function bell(hz,d=.12,type='square',vol=.035,end=hz){if(!audio||!on)return;let o=audio.createOscillator(),v=audio.createGain(),now=audio.currentTime;o.type=type;o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(end,now+d);v.gain.value=vol;v.gain.exponentialRampToValueAtTime(.0001,now+d);o.connect(v).connect(audio.destination);o.start();o.stop(now+d)}
 function tune(notes){notes.forEach((n,i)=>setTimeout(()=>bell(n,.22),i*105))}
@@ -514,7 +550,9 @@ function guy(u,v,d=1){
  g.save();g.translate(round(u),round(v));g.scale(d,1);if(shuffle&&mode==="play"&&!train)g.transform(1,0,-.19,.87,0,0);oval(0,0,18,4,'#100e2299')
  const stride=walking?sin(step):0
  for(let i of [-1,1]){
-  const l=i*(6+round(5*stride)),lift=round(Math.max(0,i*cos(step))*3)*Number(walking)
+  const reach=i===1&&kickTime?round(18*sin(PI*kickTime/.32)):0
+  if(reach)poly("#373e63",1,-17,11,-12,reach+10,-9-reach*.6,reach+7,-16-reach*.6)
+  const l=i*(6+round(5*stride))+reach,lift=round(reach*.58)+round(Math.max(0,i*cos(step))*3)*Number(walking)
   box(l-5,-16-lift,11,16,'#373e63');r(l-3,-12-lift,2,6,'#525b84')
   box(l-5,-7-lift,14,8,'#bb7656');r(l-3,-6-lift,7,3,cream);r(l+4,-5-lift,3,2,'#e6ac68');r(l-3,-2-lift,10,1,'#fccb86')
  }
@@ -569,18 +607,22 @@ function guy(u,v,d=1){
  heldItem(arm)
  g.restore()
 }
-function cat(){g.save();g.translate(round(catX),round(catY));g.scale(mode=='intro'||catDir<0?-1:1,1);oval(0,0,15,3,'#100e2277')
+function cat(){g.save();g.translate(round(catX),round(catY));g.scale(mode=='intro'||catDir<0?-1:1,1);oval(0,0,15,3,'#100e2277');if(stun)g.translate(0,3-round(12*sin(PI*kickTime/.32)))
 for(let i=0;i<13;i++)r(-9-i*.7+sin(i*.4+a*3)*2,-7-i,4,4,ink)
 box(-12,-13,22,12,'#3a2d49');for(let i of [-9,4])r(i,-4,4,5,ink)
 box(1,-19,14,14,'#33263c');for(let i of [1,10]){poly(ink,i,-17,i+1,-24,i+5,-17);r(i+2,-14,3,3,gold)}
 r(7,-10,2,1,pink);r(3,-6,9,2,pink)
+if(stun){
+ r(3,-15,10,5,'#33263c');r(3,-13,3,1,gold);r(10,-13,3,1,gold)
+ for(let i=0;i<3;i++){let p=a*4+i*2*PI/3;txt('+',6+cos(p)*13,-33+sin(p)*4,i?gold:cream)}
+}
 if(eyeing>0)txt('!',8,-34,gold)
 if(loot)toast(17,-7)
 if(feast>0){
  g.save();g.translate(16,-4+round(sin(a*18)));g.scale(.25+.75*feast/2.4,.25+.75*feast/2.4);toast(0,0);g.restore()
  for(let j=0;j<5;j++)r(9+j*4,-2-round(Math.abs(sin(a*7+j))*5),2,2,gold)
 }
-g.restore();if(feast>0)txt('NOM NOM',catX,catY-35,cream)}
+g.restore();if(!stun&&feast>0)txt('NOM NOM',catX,catY-35,cream)}
 function say(s,d=1.7){life=d;msg=s}
 function loud(n,s){if(hat){party=2.3;tune([523,659,784,659,784,1047])}noise+=n;flash=.22;say(s+' +'+n);bell(160,.25,'triangle',.045,45);if(noise>=100)lose('YOU WOKE DAD')}
 let caught=0
@@ -633,7 +675,7 @@ function dadScene(){
 }
 const stove=[347,165]
 function target(){return drop||(stage?stove:[51,173])}
-function atStove(){return mode==='play'&&!train&&!fall&&!walking&&Math.abs(x-stove[0])<5&&y<170}
+function atStove(){return !kickTime&&mode==='play'&&!train&&!fall&&!walking&&Math.abs(x-stove[0])<5&&y<170}
 function inReach(){return target()===stove?Math.abs(x-337)<=29&&y<=179:dist(...target())<35}
 function dist(u,v){return Math.hypot(x-u,(y-v)*1.35)}
 function action(quiet){
@@ -664,7 +706,7 @@ function update(dt){
 if(mode!=='play')return
 if(letterTime>0&&!train&&!fall)letterTime-=dt
 propTime-=dt;t+=dt;life-=dt;flash-=dt;door-=dt;catWait-=dt;noise=Math.max(0,noise-dt*2.1)
-midnightTick(dt);if(mode!=='play')return;if(!fling)moveCat(dt);fall=Math.max(0,fall-dt)
+midnightTick(dt);if(mode!=='play')return;if(stun)tickStun(dt);else if(!fling)moveCat(dt);fall=Math.max(0,fall-dt)
 if(stage>=2){heat+=dt;if(heat>=10){bell(1300,1);lose('BURNT TOAST. SMOKE ALARM.');return}
 if(Math.floor(heat*5)!=Math.floor((heat-dt)*5))bell(800+rand(400),.07,'sawtooth',.008)}
 if(t>=next){clearTouch();freight=Math.random()<.01;trainLength=freight?45:4.5;train=trainLength;stat('trains',10,4);if(freight){award(14);if(mouseAt>t)mouseAt+=40.5;if(visitorAt>t)visitorAt+=40.5}seen++;next=t+trainLength+16.5;goal=null;hold=0;if(stage==1&&!drop)drop=[x,y];say(freight?'HOLY SHIT. DOUBLE LOCOMOTIVES!':['OH MAN. A TRAIN!','THAT IS A DIESEL!','LOOK AT HER GO!'][(seen-1)%3],4.5);for(let i of [330,393,495])bell(i,1.8,'triangle',.09,i*.93)}
@@ -680,7 +722,7 @@ if(len){let speed=train?222:shuffle?60:keys.shift?145:91;x=Math.max(21,Math.min(
 if(!walking&&!train&&!goal&&target()===stove&&inReach()){
  const k=Math.min(1,dt*16);x+=(stove[0]-x)*k;y+=(stove[1]-y)*k
 }
-if(!loot&&!feast&&catWait<=0&&Math.hypot(x-catX,(y-catY)*1.6)<22){trip();return}
+if(!stun&&!loot&&!feast&&catWait<=0&&Math.hypot(x-catX,(y-catY)*1.6)<22){trip();return}
 if(noise>=100){lose('STOMPING AT 2 AM');return}
 if(!train&&!fling&&inReach()&&(keys.e||keys[' ']||useId!==null||auto)&&!(stage>=2&&heat<4)){hold+=dt;if(hold>=.7){action(true);useId=null;keys.e=keys[' ']=false}}
 else hold=0
@@ -703,7 +745,7 @@ if(fall>0){
  const tilt=Math.min(1,(1.1-fall)*5,fall*4)
  g.save();g.translate(x,y);g.rotate((x<240?1:-1)*1.46*tilt);guy(0,0,face);g.restore()
  for(let i=0;i<3;i++)txt('+',x+(x<240?49:-49)+12*cos(a*7+i*2),y-27+6*sin(a*7+i*2),gold)
-}else guy(x,y,atStove()?1:face)
+}else guy(x,y,kickTime?kickDir:atStove()?1:face)
 if(catY>=y)cat()
 if(drop&&dist(...drop)<28)toast(...drop)
 }
@@ -743,6 +785,7 @@ if(letterTime>0&&!train&&!fall){
  txt(letterLine.slice(-5),bx+90,by+17,'#a72b54',2)
 }
 if(freight&&train){panel(145,177,190,24);txt('SKIP FREIGHT  /  X',240,185,mint)}
+if(stun||(!train&&!fall))kickButton()
 if(noise>60)txt('WHO IS UP?',442,63,pink)
 }else{
 r(0,0,480,300,'#09081985');panel(72,84,336,140)
@@ -757,6 +800,7 @@ onkeydown=e=>{let k=e.key.toLowerCase();if(e.repeat)return;
 if(k==='t'&&mode!=='caught'){toggleAlbum();return}
 if(album){if(k==='arrowright'||k==='arrowleft')album=3-album;else toggleAlbum();return}
 if(mode==='play'){
+ if(k==='k'){kickCat();return}
  if(k==='b'&&micro){microwaveStop();return}
  if(k==='r'&&pager){oddity(7);return}
  if(k==='x'&&freight&&train){skipTrain();return}
@@ -829,6 +873,7 @@ c.onpointerdown=e=>{
  if(mode!='play'){start();return}
  if(v<33){pause();return}
  if(train||fall)return
+ if(u>=412&&v>=91&&v<=136){kickCat();return}
  if(e.pointerType!=='touch'){tap(u,v);return}
  c.setPointerCapture(e.pointerId)
  if(Math.hypot(u-440,v-229)<34){
