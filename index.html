@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Midnight Melt - The 2 AM Express</title>
-<style>*{margin:0}body{background:#080919;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,160dvh);image-rendering:pixelated;touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-user-select:none;cursor:pointer;outline:none}</style>
+<style>*{margin:0}html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}body{position:fixed;inset:0;background:#080919;display:grid;place-items:center;height:100dvh}canvas{display:block;width:min(100vw,160dvh);image-rendering:pixelated;touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-user-select:none;cursor:pointer;outline:none}</style>
 <canvas width=480 height=300 aria-label="Midnight Melt. Press Enter to start. Move with arrows or WASD, hold E for quiet actions, or tap a target. P pauses. M toggles audio."></canvas>
 <script>
 const c=document.querySelector('canvas'),g=c.getContext('2d'),ink='#100f24',cream='#fff0c2',gold='#ffbc42',mint='#6be4c9',pink='#ff7068',round=Math.round,{sin,cos,PI}=Math
@@ -1181,6 +1181,13 @@ function tap(u,v){if(u<23&&v>=208&&v<=247){goal=[14,v,false];return}
  goal=(Math.abs((target()===stove?336:i)-u)<51&&(drop?Math.abs(j-v)<46:v<212))||v>267?[i,j,true]:[Math.min(459,Math.max(21,u)),Math.max(163,Math.min(262,v)),false]}
 
 c.oncontextmenu=e=>e.preventDefault()
+// Keep native panning and rubber-banding out of the joystick and letterbox.
+function lockGameTouch(e){
+ if(e.cancelable)e.preventDefault()
+}
+for(const type of ['touchstart','touchmove','gesturestart','gesturechange']){
+ document.addEventListener(type,lockGameTouch,{passive:false,capture:true})
+}
 c.onpointerdown=e=>{
  let b=c.getBoundingClientRect(),u=(e.clientX-b.left)*480/b.width,v=(e.clientY-b.top)*300/b.height
  if(e.pointerType==='touch')touchMode=true
