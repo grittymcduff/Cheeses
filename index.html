@@ -47,7 +47,7 @@ function trip(){
  clearTouch();goal=null;walking=false;catWait=4;fall=1.1
  if(!loot&&!feast){catRest=0;catGoal=[x<240?433:45,176+Math.random()*70];catSpeed=262}
  if(stage===1&&!drop)drop=[x,y]
- loud(29,'MRRROWW!');bell(480,.22,'sawtooth',.06,1050);bell(1140,.62,'triangle',.14,235)
+ loud(25,'MRRROWW!');bell(480,.22,'triangle',.05,1050);bell(1140,.62,'triangle',.11,235)
  setTimeout(()=>bell(110,.31,'triangle',.15,35),170)
 }
 let mode='intro',t=0,a=0,x,y,face,noise,count,stage,heat,next,train,drop,catX,catY,catWait,msg,life,goal,hold,walking,keys={},audio,on=true,reason,flash,door,step,seen
@@ -64,7 +64,7 @@ function inspect(i){
   catGoal=[139,170];catRest=0;catSpeed=192;catWait=3
   say('CATNIP. NOW WE WAIT.',2.4);tune([740,990,740])
  }else{
-  tune([201,403,108,705]);loud(32,"DAD'S GOOD PANS")
+  tune([201,403,108,705]);loud(28,"DAD'S GOOD PANS")
  }
 }
 function fixtures(){
@@ -232,7 +232,7 @@ if(feast>0){
 }
 g.restore();if(feast>0)txt('NOM NOM',catX,catY-35,cream)}
 function say(s,d=1.7){life=d;msg=s}
-function loud(n,s){noise+=n;flash=.22;say(s+' +'+n);bell(160,.25,'sawtooth',.055,45);if(noise>=100)lose('YOU WOKE DAD')}
+function loud(n,s){noise+=n;flash=.22;say(s+' +'+n);bell(160,.25,'triangle',.045,45);if(noise>=100)lose('YOU WOKE DAD')}
 let caught=0
 function lose(s){
  dadEnd=x<320?391:248;escapePlan='';fall=propTime=door=0;goal=null;noise=Math.min(100,noise)
@@ -294,7 +294,7 @@ if(stage===0){door=.9;stage=1;say('CHEESE ACQUIRED');bell(310,.18,'sine')}
 else if(stage===1){stage=2;heat=0;say('LET IT SIZZLE');bell(200,.4,'triangle')}
 else if(stage===2){stage=3;heat=0;say('STUCK THE LANDING');bell(640)}
 else{count++;stage=heat=0;say('ONE FOR THE CHEF');tune([440,550,660])}
-if(!quiet)loud(stage==1?35:30,stage==1?'FRIDGE SLAM!':'CLANG!')
+if(!quiet)loud(stage==1?30:26,stage==1?'FRIDGE SLAM!':'CLANG!')
 else noise+=3
 if(noise>=100&&mode=='play')lose('ONE CLINK TOO MANY')
 if(count===3&&mode=='play'){mode='won';walking=false;tune([523,659,784,1047])}
@@ -310,7 +310,7 @@ function update(dt){
   return
  }
 if(mode!=='play')return
-propTime-=dt;t+=dt;life-=dt;flash-=dt;door-=dt;catWait-=dt;noise=Math.max(0,noise-dt*1.8)
+propTime-=dt;t+=dt;life-=dt;flash-=dt;door-=dt;catWait-=dt;noise=Math.max(0,noise-dt*2.1)
 moveCat(dt);fall=Math.max(0,fall-dt)
 if(stage>=2){heat+=dt;if(heat>=10){bell(1300,1);lose('BURNT TOAST. SMOKE ALARM.');return}
 if(Math.floor(heat*5)!=Math.floor((heat-dt)*5))bell(800+rand(400),.07,'sawtooth',.008)}
@@ -323,7 +323,7 @@ else if(pad){dx=pad.dx;dy=pad.dy}
 else if(goal){dx=goal[0]-x;dy=goal[1]-y;if(Math.hypot(dx,dy)<4){dx=dy=0;if(goal.length===4){inspect(goal[3]);return}auto=goal[2];if(!auto)goal=null}}
 else{dx=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0);dy=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)}
 let len=Math.hypot(dx,dy);walking=len>0
-if(len){let speed=train?222:keys.shift?145:91;x=Math.max(21,Math.min(459,x+dx/len*speed*dt));y=Math.max(163,Math.min(262,y+dy/len*speed*dt));if(dx)face=Math.sign(dx);step+=dt*speed*.13;if(keys.shift&&!train)noise+=dt*10}
+if(len){let speed=train?222:keys.shift?145:91;x=Math.max(21,Math.min(459,x+dx/len*speed*dt));y=Math.max(163,Math.min(262,y+dy/len*speed*dt));if(dx)face=Math.sign(dx);step+=dt*speed*.13;if(keys.shift&&!train)noise+=dt*8.5}
 if(!walking&&!train&&!goal&&target()===stove&&inReach()){
  const k=Math.min(1,dt*16);x+=(stove[0]-x)*k;y+=(stove[1]-y)*k
 }
