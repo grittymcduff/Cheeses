@@ -90,7 +90,12 @@ function heldItem(arm){
  g.save()
  if(atStove()){g.translate(18,-20);g.scale(-1,1)}
  else g.translate(-15-arm,-19)
- if(hand===4){
+ if(hand===10){
+  g.save();g.rotate(-.38)
+  box(-5,-23,10,27,'#a348af');oval(0,-22,5,6,ink);oval(0,-22,4,5,'#ec87d6')
+  r(-3,-18,6,17,'#d264c7');r(-2,-24,2,5,'#ffd5f3');r(-2,-16,1,10,'#ffc1ed')
+  box(-8,1,16,6,'#9749ab');g.restore()
+ }else if(hand===4){
   poly(ink,-16,-25,-11,-26,6,6,3,8)
   poly('#ffc164',-15,-24,-12,-25,5,6,4,6)
   r(-14,-23,4,3,'#ee5250');r(-12,-19,4,2,cream)
@@ -259,7 +264,10 @@ function albumDraw(){
 }
 function toggleAlbum(){album=album?0:1;clearTouch();keys={};ventId=null;pressure=0}
 let wrongChat=0,bridge=0,pressure,gas,ventId,micro,extra,extraTime,shuffle,party,phone,drawer,secret,visitorAt,visitor,visitTime,freight,fling,quip,stink,trainLength,pager
+const letterLine='The letter of the day is....BONER'
+let letterTime=0
 function newNight(){
+ letterTime=0
  wrongChat=bridge=gas=pressure=micro=extraTime=shuffle=party=visitTime=fling=stink=pager=0;ventId=null;extra='';freight=false;trainLength=4.5
  visitorAt=mouseAt>25?14:35;visitor=['raccoon','golf','shuffle','ex','screen'][Math.floor(Math.random()*5)]
  phone=Math.floor(Math.random()*3);drawer=0;secret=Math.random()<.18
@@ -283,6 +291,11 @@ function microwaveStop(){
  micro=0
 }
 function oddity(i){
+ if(i===10){
+  goal=null;life=0
+  if(hand===10){hand=0;letterTime=0;say('BACK IN THE CABINET.');return}
+  hand=10;letterTime=4;tune([392,494,587,311]);return
+ }
  goal=null
  if(i===6){if(micro>0)microwaveStop();else{micro=6;say('STOP IT AT 0:01!');bell(720)}return}
  if(i===7){
@@ -339,6 +352,9 @@ function midnightTick(dt){
  visitTime-=dt
 }
 function lateKitchen(){
+ if(prop===10&&propTime>1.6&&mode==='play'){
+  box(315,33,45,36,ink);r(319,60,37,3,'#98655a');cupboard(351,33,11,36)
+ }
  // Pools of light from the window and the hood.
  glow(222,150,110,'#7acbff2b');glow(339,113,65,stage>=2?'#ffa3395c':'#ffc15425')
  for(let i=0;i<12;i++)r(156+i*12+sin(a+i)*4,123+(i*23+a*5)%91,1,1,'#ffe8bc60')
@@ -646,6 +662,7 @@ function update(dt){
   return
  }
 if(mode!=='play')return
+if(letterTime>0&&!train&&!fall)letterTime-=dt
 propTime-=dt;t+=dt;life-=dt;flash-=dt;door-=dt;catWait-=dt;noise=Math.max(0,noise-dt*2.1)
 midnightTick(dt);if(mode!=='play')return;if(!fling)moveCat(dt);fall=Math.max(0,fall-dt)
 if(stage>=2){heat+=dt;if(heat>=10){bell(1300,1);lose('BURNT TOAST. SMOKE ALARM.');return}
@@ -704,12 +721,12 @@ txt(touchMode?'DRAG TO MOVE  /  HOLD USE TO SNEAK':'TAP TO PLAY  /  WASD + E  / 
 let [u,v]=target(),near=inReach(),wait=stage>=2&&heat<4
 if(!train&&!fling){if(target()===stove)u=327;let l=drop?v-15:90,b=l+round(2*sin(a*5));poly(ink,u-9,b-8,u+9,b-8,u,b+3);poly(gold,u-6,b-6,u+6,b-6,u,b)}
 if(stage>=2){panel(293,42,91,29);txt(heat<4?'COOKING':heat>8?'HURRY!':stage==2?'FLIP!':'SERVE!',339,48,heat>8?pink:cream);r(300,60,80,5,'#494560');r(332,60,32,5,mint);r(364,60,16,5,pink);r(300+heat*8,58,2,9,cream)}
-if(life>0){let w=msg.length*6+14,U=Math.min(476-w,Math.max(4,x-w/2));let V=train?34:y-(hat?104:87);if(atStove())U=206;if(t>=mouseAt&&t<mouseAt+5.8&&U<218&&V<105){U=4;V=115}box(U,V,w,17,cream);txt(msg,U+w/2,V+5,ink)}
+if(life>0&&(letterTime<=0||train||fall)){let w=msg.length*6+14,U=Math.min(476-w,Math.max(4,x-w/2));let V=train?34:y-(hat?104:87);if(atStove())U=206;if(t>=mouseAt&&t<mouseAt+5.8&&U<218&&V<105){U=4;V=115}box(U,V,w,17,cream);txt(msg,U+w/2,V+5,ink)}
 panel(5,268,470,29)
 let task=drop?'PICK UP THE SANDWICH':['GET BREAD + CHEESE','PUT IT IN THE PAN','FLIP THE SANDWICH','SERVE IT'][stage]
 txt(train?(stage>=2?'TRAIN BREAK! THE STOVE IS STILL ON':drop?'TRAIN BREAK! SANDWICH DOWN!':'TRAIN BREAK!'):wait?'WAIT FOR GREEN':task,240,273,gold)
 txt(fall?'CAT COLLISION! GETTING BACK UP...':train?'HE REALLY LIKES TRAINS':wait?'KEEP AN EYE ON THE CAT':touchMode?(near?'HOLD USE FOR QUIET / TAP FOR LOUD':'DRAG TO MOVE / TAP A TARGET TO USE'):near?'HOLD E FOR QUIET  /  TAP E FOR FAST + LOUD':'TAP THE TARGET OR WALK WITH WASD / ARROWS',240,285)
-if(found&&life>0&&!train&&prop>=3&&propTime>0){
+if(found&&life>0&&!train&&prop>=3&&prop<=5&&propTime>0){
  panel(185,7,110,21);txt('FOUND '+found.toString(2).replace(/0/g,'').length+' / 3',240,14,mint)
 }
 if(hold)r(140,294,200*hold/.7,2,mint)
@@ -717,6 +734,14 @@ if(next-t<3&&!train)txt('TRAIN IN '+Math.ceil(next-t),227,84,gold)
 if(touchMode&&!train&&!fall)drawControls()
 if(!life&&!train&&!fall&&!prizes.length&&t<7&&y<242&&!gas)txt(touchMode?'TRY THE SINK + CABINETS':'1 MICROWAVE  2 PHONE  3 DRAWER  4 PANTRY  T TROPHIES',240,252,cream)
 lateOverlay()
+if(letterTime>0&&!train&&!fall){
+ const bx=Math.max(6,Math.min(314,x>210?x-209:x+31)),by=Math.max(73,y-86)
+ const stem=x>210?bx+165:bx+12,tip=x>210?x-18:x+18
+ poly(ink,stem-9,by+29,stem+8,by+29,tip,by+41)
+ box(bx,by,180,36,cream);poly(cream,stem-7,by+28,stem+6,by+28,tip,by+38)
+ txt(letterLine.slice(0,-5).toUpperCase(),bx+90,by+6,ink)
+ txt(letterLine.slice(-5),bx+90,by+17,'#a72b54',2)
+}
 if(freight&&train){panel(145,177,190,24);txt('SKIP FREIGHT  /  X',240,185,mint)}
 if(noise>60)txt('WHO IS UP?',442,63,pink)
 }else{
@@ -736,7 +761,7 @@ if(mode==='play'){
  if(k==='r'&&pager){oddity(7);return}
  if(k==='x'&&freight&&train){skipTrain();return}
  if(k==='g'&&gas&&!train&&!fall){ventId='key';return}
- if(!train&&!fall&&['1','2','3','4'].includes(k)){goExtra(Number(k)+5);return}
+ if(!train&&!fall&&['1','2','3','4','5'].includes(k)){goExtra(Number(k)+5);return}
 }
 if(k=='m'){toggleSound();return}if(k=='p'||k=='escape'){pause();return}if(mode==='caught'){if(k==='h'||k==='f')chooseEscape(k==='h'?'hide':'throw');return}if(mode!='play'){if(k=='enter'||k==' ')start();return}keys[k]=true;goal=null;
  if((k==='e'||k===' ')&&!train&&!fall&&!inReach()){
@@ -768,9 +793,9 @@ function skipTrain(){
  let skip=Math.max(0,train-1);train-=skip;trainLength-=skip;next-=skip
  if(mouseAt>t)mouseAt-=skip;if(visitorAt>t)visitorAt-=skip
 }
-function goExtra(id){goal=[[124,399,202,399][id-6],173,false,id]}
+function goExtra(id){goal=[[124,399,202,399,317][id-6],id===10?186:173,false,id]}
 function tap(u,v){
- const station=u>=83&&u<=140&&v>=33&&v<70?6:u>=371&&u<=409&&v>=82&&v<123?7:u>=169&&u<=210&&v>=126&&v<=155?8:u>=361&&u<=410&&v>=33&&v<=69?9:0
+ const station=u>=314&&u<361&&v>=33&&v<70&&stage<2?10:u>=83&&u<=140&&v>=33&&v<70?6:u>=371&&u<=409&&v>=82&&v<123?7:u>=169&&u<=210&&v>=126&&v<=155?8:u>=361&&u<=410&&v>=33&&v<=69?9:0
  if(station){goExtra(station);return}
 
  let [i,j]=target()
