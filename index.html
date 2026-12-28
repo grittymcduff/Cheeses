@@ -670,7 +670,7 @@ function timBeard(talk){
  r(5,-40,8,talk?3:1,talk?cream:'#ce7d62')
  r(-2,-38,2,3,'#58404a');r(3,-35,3,1,'#503844');r(9,-34,2,2,'#44333d')
 }
-function tampaWalk(t){
+function tammyWalk(t){
  const leaving=t>=5.15,walk=t<.72||leaving
  const u=round(449+59*(leaving?(t-5.15)/.95:Math.max(0,1-t/.72)))
  const ask=t>=.72&&t<3.35,fine=t>=4.15&&!leaving
@@ -706,7 +706,8 @@ function tampaWalk(t){
  oval(-9,-50,3,3,gold);oval(-9,-50,1,1,hair)
  g.restore()
  if(ask||fine){
-  panel(32,9,416,40);txt('TAMPA',45,16,pink,1,true)
+  panel(32,9,416,40);txt('TAMPA TAMMY',45,16,pink,1,true)
+  if(ask)txt("LOW, RASPY SMOKER'S VOICE",127,16,'#bcb4d3',1,true)
   txt(ask?'ANYBODY GOT A CIGARETTE? ...OR A BLOWIE?':'FINE.',45,32,cream,1,true)
  }
 }
@@ -871,7 +872,7 @@ function drawDen(){
  if(d.sit)gamer(3)
  if(d.sit<.45)gamepad(429,165)
  if(!d.sit)guy(d.u,d.v,face)
- if(d.visit)tampaWalk(d.visit)
+ if(d.visit)tammyWalk(d.visit)
  if(d.speech){
  let [i,line]=d.speech
  panel(28,4,424,47);txt(crew[i].toUpperCase(),44,10,fabrics[i],1,true)
