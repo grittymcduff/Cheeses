@@ -601,11 +601,60 @@ function captionLines(line){
  }
  return rows
 }
+const moneyTalk=[
+ ["MY ROLEX IS RUNNING A LITTLE FAST.","MY STOCK DIVIDENDS HIT AT NOON.","IT'S ALREADY WHISKEY MONEY."],
+ ["I BOUGHT THIS ROLEX WITH MY STOCK DIVIDENDS.","I SPENT THE REST OF THE MONEY ON WHISKEY.","DIVERSIFICATION."],
+ ["YOU KNOW WHAT TIME IT IS? LET ME CHECK MY ROLEX.","MY STOCK DIVIDENDS JUST CLEARED.","THAT'S A LOT OF MONEY FOR A LITTLE WHISKEY."]
+]
+function drawMoneyGuest(t,script){
+ const u=round(514-55*t),stride=sin(t*8),skin='#eda47e',hair='#241c32',shirt='#191a2e'
+ const line=Math.floor((t-.55)/2.9),speaking=line>=0&&line<3&&(t-.55)%2.9<2.45
+ g.save();g.translate(u,262);g.scale(-1,1)
+ oval(0,0,21,4,'#0c091a88')
+ for(let k of [-1,1]){
+  const foot=round(k*(6+7*stride)),lift=round(4*Math.max(0,k*cos(t*8)))
+  box(foot-6,-26,13,26-lift,'#504761');r(foot-3,-21,2,13,'#70637a')
+  box(foot-6,-7-lift,17,8,'#442b37');r(foot+3,-5-lift,5,2,'#bd8156')
+ }
+ g.translate(0,-round(2*Math.abs(stride)))
+ // Keep the tumbler level through each step.
+ let hand=round(22-3*stride)
+ box(9,-43,13,20,shirt);box(12,-33,hand-3,11,skin)
+ box(hand,-44,14,17,'#91b5c7');r(hand+2,-38,10,8,'#b55b29');r(hand+2,-38,10,3,gold)
+ r(hand+4,-40,4,4,cream);r(hand+10,-42,1,9,cream);box(hand-2,-34,8,8,skin)
+ box(-17,-51,36,32,shirt);r(-13,-47,4,23,'#302c45');r(-14,-23,30,2,ink)
+ r(2,-24,7,4,gold);r(4,-23,4,2,ink)
+ poly(skin,-7,-50,13,-50,5,-34);poly('#3d3851',-14,-47,-6,-50,3,-36,-7,-40)
+ poly('#38374e',16,-46,12,-50,7,-37,14,-42)
+ r(5,-33,1,9,'#52435a');r(6,-31,1,1,cream)
+ // Swept hair, high cheeks and a wide grin.
+ box(-16,-77,32,31,hair);box(-11,-71,29,26,skin);r(-8,-48,21,4,skin)
+ r(-12,-72,6,12,hair);r(-17,-73,5,12,hair);r(-13,-78,25,5,hair);r(-7,-81,15,5,hair)
+ r(-11,-76,11,2,'#53415c');r(-5,-78,10,2,'#49384e');r(12,-74,4,6,hair)
+ box(-16,-61,8,10,skin);r(-13,-58,3,4,'#be6e5a')
+ r(-6,-66,8,2,hair);r(9,-65,7,2,hair);r(10,-61,6,4,cream);r(13,-61,3,4,ink)
+ r(5,-59,2,5,'#bc6d52');r(7,-56,3,2,'#ffd29d')
+ r(-1,-53,15,5,'#822f44');r(0,-53,13,2,cream);r(-2,-54,3,2,'#822f44');r(13,-54,2,2,'#822f44')
+ if(speaking&&sin(t*22)>0)r(2,-51,10,4,ink)
+ for(let j=0;j<10;j++)r(-8-round(3*sin(j*.4)), -56+j*2,1,2,j%2?gold:cream)
+ oval(-2,-59,8,8,ink);oval(-2,-59,7,7,gold);oval(-2,-59,5,5,'#acd9db');r(-4,-61,6,4,cream);r(0,-61,3,4,ink);r(-6,-62,2,3,'white')
+ const h=round(-31+2*stride-(line===0?5:0))
+ box(-21,-46,13,19,shirt);box(-19,h-4,24,11,skin)
+ box(-13,h-6,9,15,gold);oval(-9,h+1,6,6,gold);oval(-9,h+1,4,4,'#144044')
+ r(-9,h-2,1,4,cream);r(-9,h,3,1,cream)
+ if(sin(t*5)>.84){r(-16,h-4,8,1,'white');r(-13,h-7,1,8,'white')}
+ g.restore()
+ if(line>=0&&line<3){
+  panel(32,9,416,40);txt('MR. MONEY',45,16,gold,1,true)
+  txt(moneyTalk[script][line],45,32,cream,1,true)
+ }
+}
 function enterDen(){
  clearTouch();keys={};goal=null;walking=false
- den={visit:0,more:0,asker:Math.random()<.5?1:2,rounds:2+Math.floor(Math.random()*2),after:1+Math.floor(Math.random()*3),u:454,v:230,time:0,sit:0,last:-1,line:0,wait:1.3}
+ den={money:0,script:Math.floor(Math.random()*moneyTalk.length),visit:0,more:0,asker:Math.random()<.5?1:2,rounds:2+Math.floor(Math.random()*2),after:1+Math.floor(Math.random()*3),u:454,v:230,time:0,sit:0,last:-1,line:0,wait:1.3}
 }
 function standUp(){
+ if(den.money){den.money=0;den.script=-1}
  den.more=0;den.visit=0;den.sit=0;den.speech=null;den.wait=1.3;den.line=0;den.u=405;den.v=231;den.to=null;keys={}
 }
 function joinGame(){
@@ -619,6 +668,11 @@ function denTick(dt){
  if(d.sit){
   let prev=d.sit;d.sit+=dt
   if(prev<.8&&d.sit>=.8)bell(620,.1,'triangle',.04,980)
+  if(d.money){
+   d.money+=dt
+   if(d.money>=10){d.money=0;d.script=-1;d.wait=.45}
+   return
+  }
   if(d.visit){
    d.visit+=dt
    if(d.visit>=tammyExit+tammyWalkTime){d.visit=0;d.wait=.45}
@@ -634,6 +688,9 @@ function denTick(dt){
   if((d.wait-=dt)>0)return
   if(!d.line&&d.speech&&d.after>0&&--d.after===0){
    d.speech=null;d.visit=.001;return
+  }
+  if(!d.line&&d.speech&&!d.after&&d.script>=0){
+   d.speech=null;d.money=.001;return
   }
   // Count only complete exchanges after Tammy. Leave the saved shuffle untouched.
   if(!d.line&&d.speech&&!d.after&&--d.rounds===0){
@@ -895,6 +952,7 @@ function drawDen(){
  if(d.sit<.45)gamepad(429,165)
  if(!d.sit)guy(d.u,d.v,face)
  if(d.visit)tammyWalk(d.visit)
+ if(d.money)drawMoneyGuest(d.money,d.script)
  if(d.speech){
  let [i,line]=d.speech
  panel(28,4,424,47);txt(crew[i].toUpperCase(),44,10,fabrics[i],1,true)
