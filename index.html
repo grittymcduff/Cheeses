@@ -603,10 +603,10 @@ function captionLines(line){
 }
 function enterDen(){
  clearTouch();keys={};goal=null;walking=false
- den={visit:0,after:1+Math.floor(Math.random()*3),u:454,v:230,time:0,sit:0,last:-1,line:0,wait:1.3}
+ den={visit:0,more:0,asker:Math.random()<.5?1:2,rounds:2+Math.floor(Math.random()*2),after:1+Math.floor(Math.random()*3),u:454,v:230,time:0,sit:0,last:-1,line:0,wait:1.3}
 }
 function standUp(){
- den.visit=0;den.sit=0;den.speech=null;den.wait=1.3;den.line=0;den.u=405;den.v=231;den.to=null;keys={}
+ den.more=0;den.visit=0;den.sit=0;den.speech=null;den.wait=1.3;den.line=0;den.u=405;den.v=231;den.to=null;keys={}
 }
 function joinGame(){
  if(den.sit)return
@@ -621,12 +621,25 @@ function denTick(dt){
   if(prev<.8&&d.sit>=.8)bell(620,.1,'triangle',.04,980)
   if(d.visit){
    d.visit+=dt
-   if(d.visit>=6.1){d.visit=0;d.wait=.45}
+   if(d.visit>=tammyExit+tammyWalkTime){d.visit=0;d.wait=.45}
+   return
+  }
+  if(d.more){
+   d.more+=dt
+   if(d.more>=4.2){
+    d.more=0;d.speech=null;d.asker=3-d.asker;d.wait=.35
+   }
    return
   }
   if((d.wait-=dt)>0)return
   if(!d.line&&d.speech&&d.after>0&&--d.after===0){
    d.speech=null;d.visit=.001;return
+  }
+  // Count only complete exchanges after Tammy. Leave the saved shuffle untouched.
+  if(!d.line&&d.speech&&!d.after&&--d.rounds===0){
+   d.more=.001;d.rounds=5+Math.floor(Math.random()*4)
+   d.speech=[d.asker,"Who's up for one more?"];d.rows=captionLines(d.speech[1])
+   return
   }
   if(!d.line)d.last=nextChat()
   d.speech=banter[d.last][d.line++]
@@ -670,10 +683,11 @@ function timBeard(talk){
  r(5,-40,8,talk?3:1,talk?cream:'#ce7d62')
  r(-2,-38,2,3,'#58404a');r(3,-35,3,1,'#503844');r(9,-34,2,2,'#44333d')
 }
+const tammyExit=3.35+3.7,tammyWalkTime=1.85
 function tammyWalk(t){
- const leaving=t>=5.15,walk=t<.72||leaving
- const u=round(449+59*(leaving?(t-5.15)/.95:Math.max(0,1-t/.72)))
- const ask=t>=.72&&t<3.35,fine=t>=4.15&&!leaving
+ const leaving=t>=tammyExit,walk=t<.72||leaving
+ const u=round(449+59*(leaving?(t-tammyExit)/tammyWalkTime:Math.max(0,1-t/.72)))
+ const ask=t>=.72&&t<3.35,fine=leaving
  const skin='#df926c',hair='#bd793e',light='#f0bc67',coat='#497e77'
  g.save();g.translate(u,253);g.scale(leaving?1:-1,1)
  oval(0,0,23,4,'#100e2288')
@@ -708,11 +722,14 @@ function tammyWalk(t){
  if(ask||fine){
   panel(32,9,416,40);txt('TAMPA TAMMY',45,16,pink,1,true)
   if(ask)txt("LOW, RASPY SMOKER'S VOICE",127,16,'#bcb4d3',1,true)
-  txt(ask?'ANYBODY GOT A CIGARETTE? ...OR A BLOWIE?':'FINE.',45,32,cream,1,true)
+  txt(ask?'ANYBODY GOT A CIGARETTE? ...OR A BLOWIE?':'FINE. YOUR LOSS.',45,32,cream,1,true)
  }
 }
 function gamer(i){
- const d=den,stare=d.visit>1.04&&d.visit<5.86,look=d.time<1.15||stare?1:-1,speak=d.speech?.[0]===i
+ const d=den,stare=d.visit>1.04&&d.visit<tammyExit+tammyWalkTime-.3
+ const sideEye=d.more>1.15+.13*Math.abs(i-d.asker)&&d.more<4&&i!==d.asker
+ const look=sideEye?Math.sign(d.asker-i):d.time<1.15||stare?1:-1
+ const speak=d.speech?.[0]===i&&d.more<1.55
  const skin=['#ecab88','#f0a780','#cd835c','#efa47c'][i],hair=['#44303a','#503840','#211b25','#251e2b'][i]
  const shirt=['#88b9ed','#498db5','#30303d','#a2373d'][i],hi=['#c0deff','#75b4d7','#505060','#d45645'][i]
  const lift=i===3?round(19*Math.max(0,1-d.sit*2)):0
@@ -762,12 +779,17 @@ function gamer(i){
   r(j-1,-54,7,2,hair);r(j,-55,4,1,hair)
   if(stare){
    box(j-2,-54,11,12,'#fffdf1');r(j+4,-48,2,3,ink);r(j-1,-57,6,2,hair)
+  }else if(sideEye){
+   r(j-1,-51,8,5,cream);r(j+4,-51,3,5,ink)
+   r(j-1,-52,8,2,ink);r(j-1,-46,8,1,'#874c46')
+   if(j<0)r(j-1,-56,6,2,hair)
   }else if(sin(a*2.2+i*2)>.987)r(j,-48,6,1,ink)
   else{r(j,-50,6,i===2?3:4,cream);r(j+3,-50,3,4,ink)}
  }
  r(4,-48,2,5,'#b96750');r(6,-46,3,2,'#ffc492');r(5,-44,5,1,'#964939')
  const talk=speak&&sin(a*17)>0
- if(i===3)timBeard(talk)
+ if(sideEye&&i!==3)r(0,-40,11,2,ink)
+ else if(i===3)timBeard(talk)
  else{
   let w=[9,11,13][i]
   r(5-w/2,-41,w,talk?5:3,'#652e35')
@@ -776,7 +798,7 @@ function gamer(i){
  }
  g.restore()
  const grab=i===3?Math.max(0,1-(d.sit-.45)*3):0
- let h=stare?-15:-18+round(sin(a*8+i)),offset=round(27*Math.min(1,grab))
+ let h=stare||sideEye?-15:-18+round(sin(a*8+i)),offset=round(27*Math.min(1,grab))
  if(grab<=1)gamepad(offset-3,h+offset*.4)
  for(let k of [-1,1]){
   let x=-8+k*15+offset*.54,y=h-4+offset*.36
