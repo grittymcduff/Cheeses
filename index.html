@@ -618,31 +618,42 @@ const timmyTalk=[
 ]
 function drawTimmy(t,topic){
  const stride=sin(8*t),line=Math.floor((t-.55)/3.2)
- const skin='#f2a370',hair='#76392c',cloth='#6954a4'
+ const skin='#e99b79',hair='#302638',cloth='#bcc09b',shade='#898e75'
  g.save();g.translate(round(t*50-35),263)
- oval(0,0,22,4,'#100e2299')
+ oval(0,0,25,4,'#100e2299')
  for(let k of [-1,1]){
-  let x=round(k*(7+stride*7)),lift=round(4*Math.max(0,k*cos(t*8)))
-  box(x-6,-25,13,24-lift,'#365577');box(x-6,-8-lift,18,9,cream);r(x-3,-6-lift,9,3,'#de6457')
+  let x=round(k*(8+stride*7)),lift=round(4*Math.max(0,k*cos(t*8)))
+  box(x-7,-25,15,24-lift,'#365577');box(x-6,-8-lift,18,9,cream);r(x-3,-6-lift,9,3,'#de6457')
  }
  g.translate(0,-round(2*Math.abs(stride)))
- box(-21,-50,42,31,cloth);box(-23,-41,46,19,cloth)
- r(-18,-24,36,3,'#473772');r(-6,-43,16,18,'#524384')
- // A slice on the shirt and a dog-eared paperback under one arm.
- poly(gold,-5,-38,10,-38,3,-26);r(-6,-40,17,4,'#ed9051')
- r(-1,-36,3,3,'#bb3837');r(5,-35,2,3,'#bb3837')
- box(-26,-42,17,25,'#268880');r(-23,-39,11,3,cream);r(-23,-32,10,1,gold)
- r(-23,-22,11,3,cream);r(-19,-21,3,7,pink);box(-28,-31,11,10,skin)
+ box(-24,-52,47,34,shade);box(-26,-48,52,17,cloth)
+ r(-19,-46,40,23,cloth);r(-13,-23,30,2,'#a6ac88')
+ r(-16,-47,3,12,shade);r(17,-44,2,12,shade)
+ poly(shade,-7,-44,12,-44,7,-38,0,-38)
+ poly(skin,-6,-46,12,-46,7,-40,1,-40)
+ r(-6,-30,9,1,'#d7d6ab');r(3,-32,6,2,'#d7d6ab')
+ box(-28,-40,17,25,'#268880');r(-25,-37,11,3,cream);r(-25,-30,10,1,gold)
+ r(-25,-20,11,3,cream);r(-21,-19,3,7,pink);box(-30,-29,11,10,skin)
  let y=-36+round(2*stride)
- box(15,y,17,11,skin);box(24,y-14,12,20,'#ef8c49')
- r(26,y-13,8,2,cream);r(26,y-9,8,8,'#83344e');r(28,y-7,4,4,gold);box(21,y-2,10,9,skin)
- box(-16,-72,33,29,hair);box(-11,-68,30,23,skin)
- box(-17,-71,35,8,'#426b61');box(-14,-79,30,11,'#46867a')
- r(-2,-76,7,4,gold);r(-5,-69,29,4,ink);r(-4,-69,27,2,mint)
- box(-16,-60,8,10,skin);r(-8,-59,26,3,ink)
- for(let x of [-8,7]){box(x,-62,12,10,'#d2edec');r(x+7,-59,3,5,ink)}
- r(-6,-50,23,6,hair);r(-2,-46,15,4,hair)
- r(2,-49,11,line>=0&&line<3&&sin(20*t)>0?4:2,cream)
+ box(17,y,17,11,skin);box(26,y-14,12,20,'#ef8c49')
+ r(28,y-13,8,2,cream);r(28,y-9,8,8,'#83344e');r(30,y-7,4,4,gold);box(23,y-2,10,9,skin)
+ // Close crop, tapered temples and a grin under the moustache.
+ box(-16,-73,35,29,hair);box(-12,-69,33,25,skin)
+ r(-11,-75,25,5,hair);r(-6,-77,14,3,hair)
+ r(-9,-73,8,1,'#554458');r(1,-74,6,1,'#665562')
+ r(-14,-69,6,11,'#4b3941');r(-10,-70,6,4,hair);r(14,-70,4,4,hair)
+ box(-17,-60,9,10,skin);r(-14,-57,4,4,'#b26050')
+ r(-7,-53,5,6,'#bf705d');r(15,-54,4,5,'#d27b62')
+ for(let x of [-5,9]){
+  r(x,-63,8,2,hair);r(x+2,-64,4,1,hair);r(x,-59,7,2,ink)
+  if(sin(3*t)<.97){r(x+1,-57,6,2,cream);r(x+4,-58,3,3,ink)}
+ }
+ r(6,-59,2,6,'#ba6551');r(8,-55,3,2,'#ffbf8f')
+ r(-6,-50,24,5,'#995e53');r(-2,-46,17,3,'#87564d')
+ for(let j=-4;j<16;j+=3)r(j,-46+(j%2),1,2,'#563840')
+ r(0,-52,15,2,hair);r(3,-53,8,1,hair);r(-1,-51,3,3,hair);r(13,-51,3,3,hair)
+ r(2,-50,11,3,'#6c3538');r(2,-50,11,2,cream)
+ if(line>=0&&line<3&&sin(20*t)>0)r(4,-48,8,2,ink)
  g.restore()
  if(line>=0&&line<3){
   panel(32,9,416,40);txt('TIMMY 2 TITS',45,16,mint,1,true)
